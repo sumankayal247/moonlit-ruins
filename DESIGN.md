@@ -26,6 +26,17 @@ A solo open-world RPG in the spirit of Skyrim, in this repository's text-symbol 
 
 Bounty sizes, stealth, the price formula and respawn times come from general knowledge of the genre. They were **not** checked against a source.
 
+## Camera, houses, companions, spires
+
+- **Camera.** You stay in the middle and the world turns around you. It draws in for talk and rest, opens a hole in roofs and trees that hide you, and never needs managing. Light, wind, compass and controls all follow the turn.
+- **Outlines.** Edges found in depth are redrawn with line symbols (`| _ / \`) that follow their direction, bright on a dark rim, so shapes stay readable at any angle.
+- **Houses.** Four looks per building style and nine roof plans; indoors, mirrored layouts and furniture by trade. All chosen from the house's own seed, so a house never changes.
+- **Companions** (`mates.js`). Six friends from quests, a hired sword in each city inn, a sworn shield in every house you own, and a stray dog in Hollowbrook. They wear the best of what you give them, drop to one knee instead of dying, wait, take a tactic, and grow to trust you; at Friend each lends you a perk.
+- **Minimap** (`minimap.js`). Land, roads, houses by trade, foes, friends and the quest marker, turned the way you look. The land is drawn a few rows a frame. Indoors it shows only what you have seen.
+- **Spires** (`spire.js`). Five towers climbed on the outside. The ramp winds inward as it rises, like a snail shell, so each point has exactly one height: the rest of the game needs no second storey, and nothing hangs over the view. Boulders, traps, a keeper, and a lamp that marks the land around it.
+- **Fighting** (`combat.js`). Each weapon has its own chains, power attacks and running attack; each school of magic its own gesture. Foes have roles: some rush, some circle, archers back off, menders mend, and they call out to one another.
+- **Small lives** (`nature.js`). Chimney smoke by hour and season, birds that scatter, footprints in snow and rain.
+
 ## Day, night, seasons
 A game hour is two real minutes; a season is six days. Measured from the reference video (613 frames): average brightness only fell from about 40 to 26 out of 255, while blue against red rose from 0.68 to 1.31. Colour separates day from night more than brightness does. So:
 - **Day** is warm, with pale pools of light falling through leaves.
@@ -53,7 +64,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 |---|---|
 | `playquests.js <part> <parts> [seed]` | 69 of 69 quests finish in two full runs (seed 3, then half on seed 7 and half on 21), ending shown. The bot has a boosted hero and teleports: it proves quests can be finished, not that they are fun |
 | `systems.js` | Menus (1,144 random clicks), 8 shop types, every city, village and building, 46 dungeons, crime, follower, horse, 48 days, saves: pass |
-| `memory.js` | Peak about 430 MB for the whole browser, flat over 45 stops |
+| `memory.js` | Peak about 460 MB for the whole browser, flat over 45 stops |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 2 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 1.9 times the demo's |

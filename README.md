@@ -1,6 +1,6 @@
 # Moonlit Ruins
 
-An open-world solo RPG drawn entirely in text symbols. Nine holds, 228 places, 681 people and 69 written quests, in a world generated from a seed. No install, no downloads, no build step.
+An open-world solo RPG drawn entirely in text symbols. Nine holds, 233 places, 681 people and 69 written quests, in a world generated from a seed. No install, no downloads, no build step.
 
 **Play:** https://sumankayal247.github.io/moonlit-ruins/ · or open `index.html` · the original small demo is in [`classic/`](classic/index.html)
 
@@ -12,6 +12,9 @@ An open-world solo RPG drawn entirely in text symbols. Nine holds, 228 places, 6
 | Spell / Echo | Q / F | SPELL / ECHO |
 | Talk, open, gather | E | USE |
 | Sneak / horse | C / H | SNEAK / HORSE |
+| Turn the view | middle-drag, or `,` and `.` | two fingers |
+| Order your companion (attack that, or wait / follow) | Y | tap their portrait |
+| Shield bash / riposte | attack while blocking / attack right after a parry or last-instant dodge | same |
 | Sit and rest while time runs / lantern | hold R / G | REST |
 | Bag, skills, magic, journal, map | Tab, P, B, J, M | MENU |
 | Mute / zoom | N / wheel | |
