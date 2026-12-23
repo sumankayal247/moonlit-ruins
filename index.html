@@ -5,15 +5,15 @@
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#07080f;color:#c9d0ea;font:13px/1.5 "DejaVu Sans Mono",Menlo,Consolas,monospace;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0;z-index:0;width:100%;height:100%;touch-action:none}
-#hud{position:fixed;z-index:1;left:12px;top:10px;pointer-events:none;text-shadow:0 1px 3px #000}
+#hud{position:fixed;z-index:1;left:12px;top:10px;padding:6px 10px;background:#07080fcc;border-radius:6px;pointer-events:none;text-shadow:0 1px 3px #000}
 #hud b{font-size:15px;letter-spacing:2px}
 #loading{position:fixed;inset:0;display:grid;place-items:center}
 #pad{position:fixed;z-index:1;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #c9d0ea55;display:none;pointer-events:none}
 #pad.on{display:block}
 #knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#c9d0ea55}
 #slash{position:fixed;z-index:1;right:22px;bottom:calc(28px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;border:2px solid #e8606a;background:#8a142688;color:#fff;font:bold 14px monospace;display:none}
-@media (pointer:coarse){#slash{display:block}.keys{display:none}}
-@media (pointer:fine){.touch{display:none}}
+.touch{display:none}
+@media (pointer:coarse){#slash{display:block}.keys{display:none}.touch{display:inline}}
 </style></head><body>
 <div id="loading">drawing the world…</div>
 <div id="hud"><b>MOONLIT RUINS</b><br>
