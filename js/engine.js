@@ -198,7 +198,7 @@ composite.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
     float n = 0.5 + 0.5*sin(p.x*0.9 + time*0.25 + sin(p.y*1.7))*sin(p.y*1.1 - time*0.18);
     col = mix(col, haze, clamp((smoothstep(1.0, 9.0, p.y - view.y - view.w*0.5)*0.45 + n*0.06)*hazeK, 0.0, 0.8));
     vec2 sl = p - slashS; col += slashI*slashC*(0.5*exp(-dot(sl,sl)*3.0) + 0.6*exp(-dot(sl,sl)*40.0));
-    vec3 glow = vec3(0.0); for(int i=0;i<${NL};i++){ vec2 l = p - lampS[i]; float r = dot(l,l); if(r < 9.0) glow += lampC[i]*(0.16*exp(-r*0.9) + 0.36*exp(-r*14.0)); l.y = (l.y + 0.7)*1.35; r = dot(l,l); if(r < 40.0) glow += (col*2.6 + base*0.16)*lampC[i]*(0.75*exp(-r*0.13) + 0.6*exp(-r*0.9)); }
+    vec3 glow = vec3(0.0); for(int i=0;i<${NL};i++){ vec2 l = p - lampS[i]; float r = dot(l,l); if(r > 60.0 || lampC[i].x + lampC[i].z < 0.004) continue; if(r < 9.0) glow += lampC[i]*(0.16*exp(-r*0.9) + 0.36*exp(-r*14.0)); l.y = (l.y + 0.7)*1.35; r = dot(l,l); if(r < 40.0) glow += (col*2.6 + base*0.16)*lampC[i]*(0.75*exp(-r*0.13) + 0.6*exp(-r*0.9)); }
     col += flash*vec3(0.22,0.25,0.36)*(0.4 + lum*2.0);
     col = col*grade + glow;
     vec2 e = vUv - 0.5; float vg = dot(e,e); col *= 1.0 - vg*0.55; col = mix(col, vec3(0.55,0.03,0.05), hurt*smoothstep(0.12, 0.5, vg));
@@ -217,13 +217,13 @@ const inst = (geo, attrs, n) => { const g = new THREE.InstancedBufferGeometry();
 const grass = (() => { // one patch of blades wraps around the camera and covers the whole world
   const PATCH = 26, n = TOUCH ? 26000 : 52000, P = new Float32Array(n * 2), A = new Float32Array(n * 4), r = makeRng(5);
   for (let i = 0; i < n; i++) { const x = r.f(0, PATCH), z = r.f(0, PATCH), clump = 0.65 + 0.55 * Math.max(0, Math.sin(x * 2.3) * Math.sin(z * 1.9)); P.set([x, z], i * 2); A.set([r.f(.13, .34) * clump, r.f(-1, 1), r.f(0, 6.28), r()], i * 4); }
-  const blade = new THREE.PlaneGeometry(1, 1, 1, 3); blade.translate(0, 0.5, 0);
+  const blade = new THREE.PlaneGeometry(1, 1, 1, 2); blade.translate(0, 0.5, 0);
   const m = new THREE.Mesh(inst(blade, { iPos: [P, 2], iA: [A, 4] }, n), new THREE.ShaderMaterial({ uniforms: OU, side: THREE.DoubleSide,
     vertexShader: `attribute vec2 iPos; attribute vec4 iA; uniform float time, flash, wind; uniform vec3 lamp[${NL}], lampC[${NL}], hero, amb; uniform vec2 mid; uniform sampler2D gA, gB; varying vec3 vC;
     void main(){ float v = position.y; float S = ${PATCH.toFixed(1)};
       vec3 p = vec3(0.0); p.xz = mid + mod(iPos - mid, S) - S*0.5;
-      vec4 g = texture2D(gA, p.xz/64.0), tint = texture2D(gB, p.xz/64.0); p.y = g.r;
-      float keep = step(iA.w + 0.001, g.g), hh = iA.x*(0.45 + g.b);
+      vec4 g = texture2D(gA, p.xz/64.0); if(iA.w + 0.001 > g.g){ vC = vec3(0.0); gl_Position = vec4(0.0,0.0,-2.0,1.0); return; }
+      vec4 tint = texture2D(gB, p.xz/64.0); p.y = g.r; float hh = iA.x*(0.45 + g.b);
       float w = (sin(time*1.9 + p.x*1.3 + p.z*0.8 + iA.z)*0.35 + sin(time*0.7 + p.x*0.4)*0.25)*wind;
       vec2 away = p.xz - hero.xz; float push = max(0.0, 1.0 - length(away)/0.55);
       p.x += (iA.y*0.55 + w*0.45)*hh*v*v + position.x*(0.012 + 0.01*fract(iA.w*7.0))*(1.0 - v*0.85); p.y += v*hh*(1.0 - 0.18*v*v)*(1.0 - 0.6*push); p.z += cos(iA.z)*0.35*hh*v*v;
@@ -231,7 +231,7 @@ const grass = (() => { // one patch of blades wraps around the camera and covers
       vec3 ic = tint.rgb*(0.75 + 0.5*fract(iA.w*13.0));
       vC = ic*(0.45 + 0.95*v)*amb + flash*vec3(0.25,0.3,0.4)*v;
       for(int i=0;i<${NL};i++){ vec3 d = lamp[i] - p; vC += ic*lampC[i]*3.0/(1.0 + 0.55*dot(d,d)); }
-      gl_Position = keep > 0.5 ? projectionMatrix*viewMatrix*vec4(p,1.0) : vec4(0.0,0.0,-2.0,1.0); }`,
+      gl_Position = projectionMatrix*viewMatrix*vec4(p,1.0); }`,
     fragmentShader: `varying vec3 vC; void main(){ gl_FragColor = vec4(vC,1.0); }` }));
   m.frustumCulled = false; over.add(m); return m;
 })();
@@ -281,8 +281,11 @@ const flatGrid = (cam, rt, cw, ch, l, b, w, h, ox = 0, oy = 0) => {
   const i0 = Math.floor((l - ox) / cw), j0 = Math.floor((b - oy) / ch), nx = Math.min(rt.width, Math.ceil(w / cw) + 2), ny = Math.min(rt.height, Math.ceil(h / ch) + 2);
   cam.left = i0 * cw + ox; cam.right = (i0 + nx) * cw + ox; cam.bottom = j0 * ch + oy; cam.top = (j0 + ny) * ch + oy; cam.updateProjectionMatrix(); rt.viewport.set(0, 0, nx, ny); return [i0, j0];
 };
+// drops the drawing resolution (and some grass) by itself on machines that cannot keep up, and climbs back when they can
+const Auto = { k: 1, top: 1, slow: 0, fast: 0, update(raw) { if (raw > .25) return; const f = this.f = lerp(this.f || raw, raw, .06); if (f > 1 / 40) { this.fast = 0; this.slow += raw; } else { this.slow = Math.max(0, this.slow - raw); this.fast = f < 1 / 54 ? this.fast + raw : 0; } if (this.slow > 1.5 && this.k > .3) { this.top = this.k; this.set(Math.max(.3, this.k * .75)); } else if (this.fast > 25 && this.k < 1) { this.set(Math.min(1, this.k * 1.15)); } },
+  set(k) { this.k = k; this.slow = this.fast = 0; this.f = 0; grass.geometry.instanceCount = Math.round((TOUCH ? 26000 : 52000) * lerp(.45, 1, clamp((k - .3) / .7))); resize(); } };
 function resize() {
-  const dpr = Math.min(devicePixelRatio || 1, 2), cap = (TOUCH ? 1.0e6 : 1.8e6) * (typeof Settings !== 'undefined' ? Settings.res : 1);
+  const dpr = Math.min(devicePixelRatio || 1, 2), cap = (TOUCH ? 1.0e6 : 1.8e6) * (typeof Settings !== 'undefined' ? Settings.res : 1) * Auto.k;
   let w = innerWidth * dpr, h = innerHeight * dpr; const k = Math.min(1, Math.sqrt(cap / (w * h))); w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k)); renderer.setSize(w, h, false); CU.res.value.set(w, h);
 }
 addEventListener('resize', resize);

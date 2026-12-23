@@ -1,19 +1,25 @@
 # Moonlit Ruins
 
-A small playable world drawn entirely in text symbols: a knight, rain, lanterns, a ruined chapel and trees you can cut. A felled tree falls slowly, then grows back after a few seconds.
+An open-world solo RPG drawn entirely in text symbols. Nine holds, 228 places, 681 people and 69 written quests, in a world generated from a seed. No install, no downloads, no build step.
 
-**Play:** https://sumankayal247.github.io/moonlit-ruins/
+**Play:** https://sumankayal247.github.io/moonlit-ruins/ · or open `index.html` · the original small demo is in [`classic/`](classic/index.html)
 
 | | Keyboard / mouse | Phone |
 |---|---|---|
-| Walk | WASD or arrows | drag |
-| Run | Shift | drag far |
-| Slash | Space, J or click | red button |
-| Zoom | mouse wheel | |
-| Sound on/off | M | |
+| Move / sprint | WASD or arrows / Shift | drag / drag far |
+| Attack (hold for a power attack, or to draw a bow) | click or Space | ATTACK |
+| Block, parry / dodge | right click or K / Alt or V | BLOCK / DODGE |
+| Spell / Echo | Q / F | SPELL / ECHO |
+| Talk, open, gather | E | USE |
+| Sneak / horse | C / H | SNEAK / HORSE |
+| Sit and rest while time runs / lantern | hold R / G | REST |
+| Bag, skills, magic, journal, map | Tab, P, B, J, M | MENU |
+| Mute / zoom | N / wheel | |
 
-The scene is a lit 3D world redrawn as layers of symbols. All art and sound are generated in code.
+The game saves by itself, with three extra slots and export to a file under System. How it is built, and what is and is not tested, is in [DESIGN.md](DESIGN.md).
 
-The visual style is inspired by *Unlit Night* by Ansenjeo. This is an independent fan experiment with its own code; it is not affiliated with that game.
+The scene is a lit 3D world redrawn as layers of symbols. All art, sound and music are generated in code.
+
+The visual style is inspired by *Unlit Night* by Ansenjeo. This is an independent fan experiment with its own code, story and names; it is not affiliated with that game or with any other.
 
 Uses [three.js](https://threejs.org) r149 (MIT).
