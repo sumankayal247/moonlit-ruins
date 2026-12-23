@@ -7,7 +7,8 @@ renderer.setPixelRatio(1); renderer.autoClear = false;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
 
-const EL = 36 * Math.PI / 180, RIGHT = V(1, 0, 0), UP = V(0, Math.cos(EL), -Math.sin(EL)), BACK = V(0, Math.sin(EL), Math.cos(EL));
+// the three directions of the view: across the screen, up it, and out of it. Turning the camera turns these; everything else reads them.
+const EL = 36 * Math.PI / 180, RIGHT = V(1, 0, 0), UP = V(0, Math.cos(EL), -Math.sin(EL)), BACK = V(0, Math.sin(EL), Math.cos(EL)), FLAT = V(0, 0, 1);
 const mkCam = () => new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 190);
 const envCam = mkCam(), heroCam = mkCam(), viewCam = mkCam(); heroCam.layers.set(1);
 const world = new THREE.Scene(), over = new THREE.Scene();
@@ -27,12 +28,22 @@ const SETS = {
   soil: '.,:\'`.,;', stone: '=8%=-8=%', pave: 'Q$#@O0qp', wall: '=-_=|=-8', bark: '|!I|1|l!', leaf: '^/\\|*^/|',
   cape: ':;=x%&8@', steel: ':=+o0&8B', leather: ':-=x%#8H', glass: '#%&$#8&%', wood: '()@0o()0', rock: '%8&#%=8%', blade: '|I1I#B8@', skin: ':=o0&8B@',
   water: '~-~=~_-~', snow: '.*\'.o*.:', plank: '|H|I=H|=', thatch: '//\\/\\\\/^', fur: ',;/v%w#M', bone: ':-oc0C8O', scale: ':<v{X%#@', ash: '.;:,%.;:',
-  flower: '*o*+@*o*', ember: '*~^*%&*^', cloth: ':-~+=x%#', ice: '/\\|<>/\\X', hair: ',~s/S$%&', rune: '+x*<>^=#' };
+  flower: '*o*+@*o*', ember: '*~^*%&*^', cloth: ':-~+=x%#', ice: '/\\|<>/\\X', hair: ',~s/S$%&', rune: '+x*<>^=#', line: '|_/\\|_/\\', tile: '^v^<^v>^', plaster: '.:\'. :.,' };
 const IDS = {}; Object.keys(SETS).forEach((k, i) => IDS[k] = i + 1);
-const patchId = (m, attr) => { m.onBeforeCompile = s => {
-  Object.assign(s.uniforms, { uTint: m.userData.tint });
-  s.vertexShader = 'attribute vec2 aD; flat varying float vId; varying float vEm;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vId = aD.x; vEm = aD.y/100.0;');
-  s.fragmentShader = 'uniform vec4 uTint; flat varying float vId; varying float vEm;\n' + s.fragmentShader
+// What stands between you and the camera is cut away: indoors by the room's floor plan, outdoors by a round opening in roofs and crowns.
+const noGrid = new THREE.DataTexture(new Uint8Array(4), 1, 1); noGrid.needsUpdate = true;
+const CUT = { uGrid: { value: noGrid }, uGs: { value: new THREE.Vector2(1, 1) }, uCut: { value: 0 }, uHole: { value: 0 }, uAway: { value: new THREE.Vector2(0, -1) }, uHero: { value: V() }, uBk: { value: BACK }, uRt: { value: RIGHT }, uUp: { value: UP } };
+const patchId = (m, attr) => { const lam = attr === 'lam'; m.onBeforeCompile = s => {
+  Object.assign(s.uniforms, { uTint: m.userData.tint }, lam ? CUT : {});
+  s.vertexShader = 'attribute vec2 aD; flat varying float vId; varying float vEm; varying vec3 vWp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vId = aD.x; vEm = aD.y/100.0; vWp = (modelMatrix*vec4(position,1.0)).xyz; vWn = mat3(modelMatrix)*normal;');
+  s.fragmentShader = 'uniform vec4 uTint; flat varying float vId; varying float vEm; varying vec3 vWp, vWn;\n' + (lam ? `uniform sampler2D uGrid; uniform vec2 uGs, uAway; uniform float uCut, uHole; uniform vec3 uHero, uBk, uRt, uUp;
+  float fl(vec2 c){ return step(0.5, texture2D(uGrid, (floor(c) + 0.5)/uGs).r); }\n` : '') + s.fragmentShader
+    .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (lam ? `
+    if(uCut > 0.5 && vWp.y > 0.47){ vec2 c = floor((vWp.xz - vWn.xz*0.05)/1.25) + 0.5, sd = vec2(-uAway.y, uAway.x);
+      if(fl(c) < 0.5){ if(fl(c + uAway) + fl(c + uAway*2.0) + fl(c + uAway + sd) + fl(c + uAway - sd) > 0.5) discard; }
+      else if(vWp.y > 1.15 && fl(c - uAway) < 0.5) discard; }
+    if(uHole > 0.02 && vWp.y > uHero.y + 0.35){ vec3 d = vWp - uHero; if(dot(d, uBk) > 0.75){ vec2 q = vec2(dot(d, uRt), dot(d, uUp) - 0.75); float r = length(q*vec2(1.0, 0.86)) + sin(vWp.x*7.0 + vWp.y*5.0)*0.1 + sin(vWp.z*9.0 - vWp.y*4.0)*0.1; if(r < uHole) discard; } }
+    ` : ''))
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb*vEm + uTint.rgb*uTint.a;')
     .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.a = floor(vId+0.5)/32.0;'); };
   m.customProgramCacheKey = () => attr; return m; };
@@ -179,6 +190,13 @@ composite.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
       col = mix(col, base*mix(0.74, 0.9, day), a2*0.92);
       col *= 1.0 - mix(0.6, 0.4, day)*drop;
       col = mix(col, base*mix(1.62, 1.45, day)*wet + 0.014, a1*(0.55 + 0.45*min(1.0,wet)));
+      // outlines: where one thing stands in front of another its rim is drawn with a stroke that follows the edge, and what lies behind falls into shade
+      if(id > 0.5 && !water && id != ${IDS.leaf}.0 && id != ${IDS.flower}.0){ vec2 st = 1.0/esz; float k = 189.0;
+        float l = (texture2D(envD, eu - vec2(st.x, 0.0)).x - ed)*k, r = (texture2D(envD, eu + vec2(st.x, 0.0)).x - ed)*k, dn = (texture2D(envD, eu - vec2(0.0, st.y)).x - ed)*k, up = (texture2D(envD, eu + vec2(0.0, st.y)).x - ed)*k;
+        float side = max(l, r), over = max(up, dn), rim = smoothstep(0.28, 0.5, max(side, over));
+        float slot = side > 0.28 && over > 0.28 ? ((r > l) == (up > dn) ? 3.0 : 2.0) : side > over ? 0.0 : 1.0;
+        col *= 1.0 - 0.42*smoothstep(0.3, 0.9, max(max(-l, -r), max(-up, -dn)));
+        col = mix(col, base*mix(2.0, 1.7, day) + 0.03, rim*(0.22 + 0.7*sym(p/ec, ec, ${IDS.line}.0, slot))); }
     }
     if(id < 0.5) col = vec3(0.012,0.012,0.022);
     if(!isHero){ float near = 0.0; for(int i=0;i<8;i++){ float a = float(i)*0.785; vec2 q = hp + vec2(cos(a), sin(a))*0.085;
@@ -211,7 +229,7 @@ const flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const GT = 128, gtA = new Uint16Array(GT * GT * 4), gtB = new Uint8Array(GT * GT * 4);
 const gtTexA = new THREE.DataTexture(gtA, GT, GT, THREE.RGBAFormat, THREE.HalfFloatType), gtTexB = new THREE.DataTexture(gtB, GT, GT);
 for (const t of [gtTexA, gtTexB]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; }
-const OU = { time: { value: 0 }, lamp: { value: lampV }, lampC: { value: lampC }, flash: { value: 0 }, atlas: { value: atlas }, mid: { value: new THREE.Vector2() }, hero: { value: V() }, amb: { value: V(1, 1, 1) }, gA: { value: gtTexA }, gB: { value: gtTexB }, wind: { value: 1 } };
+const OU = { right: { value: RIGHT }, time: { value: 0 }, lamp: { value: lampV }, lampC: { value: lampC }, flash: { value: 0 }, atlas: { value: atlas }, mid: { value: new THREE.Vector2() }, hero: { value: V() }, amb: { value: V(1, 1, 1) }, gA: { value: gtTexA }, gB: { value: gtTexB }, wind: { value: 1 } };
 const inst = (geo, attrs, n) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', geo.attributes.position); g.setIndex(geo.index);
   for (const [k, [arr, size]] of Object.entries(attrs)) g.setAttribute(k, new THREE.InstancedBufferAttribute(arr, size)); g.instanceCount = n; return g; };
 const grass = (() => { // one patch of blades wraps around the camera and covers the whole world
@@ -219,14 +237,14 @@ const grass = (() => { // one patch of blades wraps around the camera and covers
   for (let i = 0; i < n; i++) { const x = r.f(0, PATCH), z = r.f(0, PATCH), clump = 0.65 + 0.55 * Math.max(0, Math.sin(x * 2.3) * Math.sin(z * 1.9)); P.set([x, z], i * 2); A.set([r.f(.13, .34) * clump, r.f(-1, 1), r.f(0, 6.28), r()], i * 4); }
   const blade = new THREE.PlaneGeometry(1, 1, 1, 2); blade.translate(0, 0.5, 0);
   const m = new THREE.Mesh(inst(blade, { iPos: [P, 2], iA: [A, 4] }, n), new THREE.ShaderMaterial({ uniforms: OU, side: THREE.DoubleSide,
-    vertexShader: `attribute vec2 iPos; attribute vec4 iA; uniform float time, flash, wind; uniform vec3 lamp[${NL}], lampC[${NL}], hero, amb; uniform vec2 mid; uniform sampler2D gA, gB; varying vec3 vC;
+    vertexShader: `attribute vec2 iPos; attribute vec4 iA; uniform float time, flash, wind; uniform vec3 lamp[${NL}], lampC[${NL}], hero, amb, right; uniform vec2 mid; uniform sampler2D gA, gB; varying vec3 vC;
     void main(){ float v = position.y; float S = ${PATCH.toFixed(1)};
       vec3 p = vec3(0.0); p.xz = mid + mod(iPos - mid, S) - S*0.5;
       vec4 g = texture2D(gA, p.xz/64.0); if(iA.w + 0.001 > g.g){ vC = vec3(0.0); gl_Position = vec4(0.0,0.0,-2.0,1.0); return; }
       vec4 tint = texture2D(gB, p.xz/64.0); p.y = g.r; float hh = iA.x*(0.45 + g.b);
       float w = (sin(time*1.9 + p.x*1.3 + p.z*0.8 + iA.z)*0.35 + sin(time*0.7 + p.x*0.4)*0.25)*wind;
       vec2 away = p.xz - hero.xz; float push = max(0.0, 1.0 - length(away)/0.55);
-      p.x += (iA.y*0.55 + w*0.45)*hh*v*v + position.x*(0.012 + 0.01*fract(iA.w*7.0))*(1.0 - v*0.85); p.y += v*hh*(1.0 - 0.18*v*v)*(1.0 - 0.6*push); p.z += cos(iA.z)*0.35*hh*v*v;
+      p.xz += right.xz*((iA.y*0.55 + w*0.45)*hh*v*v + position.x*(0.012 + 0.01*fract(iA.w*7.0))*(1.0 - v*0.85)); p.y += v*hh*(1.0 - 0.18*v*v)*(1.0 - 0.6*push); p.z += cos(iA.z)*0.35*hh*v*v;
       p.xz += normalize(away + vec2(0.001))*push*v*0.25;
       vec3 ic = tint.rgb*(0.75 + 0.5*fract(iA.w*13.0));
       vC = ic*(0.45 + 0.95*v)*amb + flash*vec3(0.25,0.3,0.4)*v;
@@ -289,22 +307,33 @@ function resize() {
   let w = innerWidth * dpr, h = innerHeight * dpr; const k = Math.min(1, Math.sqrt(cap / (w * h))); w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k)); renderer.setSize(w, h, false); CU.res.value.set(w, h);
 }
 addEventListener('resize', resize);
-const Cam = { focus: V(), zoom: 0, auto: 0, shake: 0, vw: 10, vh: 7,
+// The view may turn and tilt around you. The grid of letters is pinned to an anchor in the world: while the view is still it never moves,
+// and when the view turns the anchor follows you, so the world wheels around your feet instead of around some far-off corner of the map.
+const Cam = { focus: V(), zoom: 0, auto: 0, shake: 0, vw: 10, vh: 7, yaw: 0, yawT: 0, pitch: EL, pitchT: EL, an: V(), ox: 0, oy: 0, off: V(), offT: V(), close: 0, closeT: 0, tilt: 0, tiltT: 0,
+  vx(p) { return (p.x - this.an.x) * RIGHT.x + (p.z - this.an.z) * RIGHT.z + this.ox; },
+  vy(p) { return (p.x - this.an.x) * UP.x + (p.y - this.an.y) * UP.y + (p.z - this.an.z) * UP.z + this.oy; },
+  deep(p) { return (p.x - this.an.x) * BACK.x + (p.y - this.an.y) * BACK.y + (p.z - this.an.z) * BACK.z; },
+  at(x, y, d, o) { x -= this.ox; y -= this.oy; return o.set(this.an.x + RIGHT.x * x + UP.x * y + BACK.x * d, this.an.y + UP.y * y + BACK.y * d, this.an.z + RIGHT.z * x + UP.z * y + BACK.z * d); },
+  turn(yaw, pitch) { const f = this.focus, x = this.vx(f), y = this.vy(f); this.an.copy(f); this.ox = x; this.oy = y; const s = Math.sin(yaw), c = Math.cos(yaw), S = Math.sin(pitch), C = Math.cos(pitch); this.axY = yaw; this.axP = pitch; RIGHT.set(c, 0, -s); FLAT.set(s, 0, c); BACK.set(s * C, S, c * C); UP.set(-s * S, C, -c * S); CUT.uAway.value.set(-s, -c); },
+  // from a push of the stick or keys to a direction in the world
+  world(x, z) { return [RIGHT.x * x + FLAT.x * z, RIGHT.z * x + FLAT.z * z]; },
   update(dt, tx, ty, tz, snap) {
+    const ek = snap ? 1 : 1 - Math.exp(-dt * 7), sk = snap ? 1 : 1 - Math.exp(-dt * 3.2); this.yaw += angleDiff(this.yawT, this.yaw) * ek; this.pitch += (this.pitchT - this.pitch) * ek; this.off.lerp(this.offT, sk); this.close += (this.closeT - this.close) * sk; this.tilt += (this.tiltT - this.tilt) * sk; tx += this.off.x; ty += this.off.y; tz += this.off.z;
+    if (snap) this.focus.set(tx, ty, tz); const pit = clamp(this.pitch + this.tilt, .3, 1.15); if (snap || Math.abs(angleDiff(this.yaw, this.axY || 0)) > .0004 || Math.abs(pit - (this.axP || EL)) > .0004) this.turn(this.yaw, pit);
     this.shake *= Math.exp(-dt * 5); if (snap) this.focus.set(tx, ty, tz); else this.focus.lerp(_t.set(tx, ty, tz), 1 - Math.exp(-dt * 6));
-    const asp = renderer.domElement.width / renderer.domElement.height; this.vh = clamp((asp < 1 ? 10.5 : 8.4) + this.zoom + this.auto, 4, 15); this.vw = this.vh * asp; if (this.vw > 25) { this.vw = 25; this.vh = 25 / asp; }
-    const f = this.focus, t = CU.time.value, sh = this.shake * (Settings.shake ? 1 : 0), cx = f.x + Math.sin(t * 71) * sh, cy = f.dot(UP) + Math.cos(t * 63) * sh;
+    const asp = renderer.domElement.width / renderer.domElement.height; this.vh = clamp((asp < 1 ? 10.5 : 8.4) + this.zoom + this.auto - this.close, 3.6, 15); this.vw = this.vh * asp; if (this.vw > 25) { this.vw = 25; this.vh = 25 / asp; }
+    const f = this.focus, t = CU.time.value, sh = this.shake * (Settings.shake ? 1 : 0), cx = this.vx(f) + Math.sin(t * 71) * sh, cy = this.vy(f) + Math.cos(t * 63) * sh;
     // cameras sit far back from the focus so depth stays precise anywhere on the map
-    const d = 80 + f.dot(BACK); for (const c of [envCam, heroCam, viewCam]) { c.position.copy(BACK).multiplyScalar(d); c.quaternion.setFromEuler(_e.set(-EL, 0, 0, 'XYZ')); c.updateMatrixWorld(); }
+    const d = 80 + this.deep(f); for (const c of [envCam, heroCam, viewCam]) { this.at(0, 0, d, c.position); c.quaternion.setFromEuler(_e.set(-pit, this.axY, 0, 'YXZ')); c.updateMatrixWorld(); }
     Object.assign(viewCam, { left: cx - this.vw / 2, right: cx + this.vw / 2, bottom: cy - this.vh / 2, top: cy + this.vh / 2 }); viewCam.updateProjectionMatrix();
   },
-  toGround(cx, cy, y) { const r = renderer.domElement.getBoundingClientRect(), sx = lerp(viewCam.left, viewCam.right, (cx - r.left) / r.width), sy = lerp(viewCam.top, viewCam.bottom, (cy - r.top) / r.height); return { x: sx, z: (y * UP.y - sy) / -UP.z }; },
-  toScreen(x, y, z) { const sy = y * UP.y + z * UP.z; return [(x - viewCam.left) / (viewCam.right - viewCam.left) * innerWidth, (viewCam.top - sy) / (viewCam.top - viewCam.bottom) * innerHeight]; } };
+  toGround(cx, cy, y) { const r = renderer.domElement.getBoundingClientRect(), sx = lerp(viewCam.left, viewCam.right, (cx - r.left) / r.width), sy = lerp(viewCam.top, viewCam.bottom, (cy - r.top) / r.height), p = this.at(sx, sy, 0, V()), k = (y - p.y) / BACK.y; return { x: p.x + BACK.x * k, z: p.z + BACK.z * k }; },
+  toScreen(x, y, z) { const p = { x, y, z }, sy = this.vy(p); return [(this.vx(p) - viewCam.left) / (viewCam.right - viewCam.left) * innerWidth, (viewCam.top - sy) / (viewCam.top - viewCam.bottom) * innerHeight]; } };
 function renderFrame() {
   const vw = viewCam.right - viewCam.left, vh = viewCam.top - viewCam.bottom, l = viewCam.left, b = viewCam.bottom;
   const eg = flatGrid(envCam, envRT, CW, CH, l, b, vw, vh), hg = flatGrid(heroCam, heroRT, CW / HK, CH / HK, l, b, vw, vh, CU.hoff.value.x, CU.hoff.value.y);
   CU.eg.value.set(eg[0], eg[1], 0, 0); CU.hg.value.set(hg[0], hg[1], 0, 0); CU.view.value.set(l, b, vw, vh);
-  lampV.forEach((p, i) => CU.lampS.value[i].set(p.dot(RIGHT), p.dot(UP)));
+  lampV.forEach((p, i) => CU.lampS.value[i].set(Cam.vx(p), Cam.vy(p)));
   renderer.setClearColor(0x000000, 0);
   renderer.setRenderTarget(envRT); renderer.clear(); renderer.shadowMap.autoUpdate = true; renderer.render(world, envCam);
   renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(heroRT); renderer.clear(); renderer.render(world, heroCam);
@@ -312,10 +341,10 @@ function renderFrame() {
 }
 // weather, splashes and mist stay around the player
 function updateWeather(time, outdoors) {
-  const f = Cam.focus, w = WX[Weather.kind], hw = Cam.vw / 2, cx = f.x, cy = f.dot(UP), ps = Weather.ps;
+  const f = Cam.focus, w = WX[Weather.kind], hw = Cam.vw / 2, cx = Cam.vx(f), cy = Cam.vy(f), ps = Weather.ps;
   const wd = clamp(time - (Weather.lt || time), 0, .1); Weather.lt = time; if (Weather.next) { Weather.amt -= wd / 3.5; if (Weather.amt <= 0 || !w.n) { Weather.ready = false; const k = Weather.next; Weather.set(k); } } else Weather.amt = Math.min(1, Weather.amt + wd / 7); const wn = w.n ? Math.max(1, Math.round(w.n * clamp(Weather.amt))) : 0; ps.m.geometry.instanceCount = Math.max(1, wn); ps.m.visible = outdoors && wn > 0; Weather.splash.m.visible = outdoors && !!w.splash; ps.m.material.uniforms.k.value = Cam.vh / 8.5;
-  if (ps.m.visible) { const d0 = f.dot(BACK); for (let i = 0; i < wn; i++) { const d = ps.d[i]; let k = (d[1] - time * w.v * (1 + d[3] * .4)) % 1; if (k < 0) k++; const sw = w.v < .5 ? Math.sin(time * .8 + i) * .35 : 0;
-    let px = d[0] * 2.6 - 1.3 - (1 - k) * -w.dx / hw * 1.0 * (w.v < .5 ? 1 : 1); px = ((px + 1.3) % 2.6 + 2.6) % 2.6 - 1.3; const X = cx + px * hw + sw, Y = cy + (k - .5) * Cam.vh * 1.15, D = d0 + 8 + d[2] * 6; setP(ps, i, X, Y * UP.y + BACK.y * D, Y * UP.z + BACK.z * D); } flush(ps); }
+  if (ps.m.visible) { const d0 = Cam.deep(f); for (let i = 0; i < wn; i++) { const d = ps.d[i]; let k = (d[1] - time * w.v * (1 + d[3] * .4)) % 1; if (k < 0) k++; const sw = w.v < .5 ? Math.sin(time * .8 + i) * .35 : 0;
+    let px = d[0] * 2.6 - 1.3 - (1 - k) * -w.dx / hw * 1.0 * (w.v < .5 ? 1 : 1); px = ((px + 1.3) % 2.6 + 2.6) % 2.6 - 1.3; const X = cx + px * hw + sw, Y = cy + (k - .5) * Cam.vh * 1.15, D = d0 + 8 + d[2] * 6; Cam.at(X, Y, D, _t); setP(ps, i, _t.x, _t.y, _t.z); } flush(ps); }
   const hs = (i, q) => { const n = Math.sin((q % 997) * 12.9898 + i * 78.233) * 43758.5453; return n - Math.floor(n); };
   Weather.splash.m.geometry.instanceCount = Math.max(1, Math.round(420 * clamp(Weather.amt))); if (Weather.splash.m.visible) { Weather.splash.d.forEach((d, i) => { const c = time * 2.4 + d[3], n = Math.floor(c), q = c - n; if (q > .3) return setP(Weather.splash, i, 0, -990, 0); const x = f.x + (hs(i, n) - .5) * 18, z = f.z + (hs(i, n + 3.7) - .5) * 18; setP(Weather.splash, i, x, Math.max(0, groundAt(x, z)) + .1 + q * .14, z); }); flush(Weather.splash); }
   const wrap = (v, c) => (((v - c) % 16) + 24) % 16 - 8 + c, base = f.y - .9;
