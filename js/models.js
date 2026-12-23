@@ -85,11 +85,11 @@ const gaitRun = v => ss(2.1, 3.6, v), gaitStride = v => lerp(lerp(.75, 1.24, cla
 const _f = V(), _iq = new THREE.Quaternion();
 function footPath(u, stride, st, run, out) { // u: this foot's place in the cycle; out: z along travel, y lift, pitch
   const A = stride * st / 2; if (u < st) { const k = u / st; out.z = A - 2 * A * k; out.p = -.26 * (1 - run * .6) * (1 - ss(0, .22, k)) + .62 * ss(.62, 1, k); out.y = 0; }
-  else { const v = (u - st) / (1 - st), m = -stride * (1 - st), v2 = v * v, v3 = v2 * v; out.z = (2 * v3 - 3 * v2 + 1) * -A + (v3 - 2 * v2 + v) * m + (-2 * v3 + 3 * v2) * A + (v3 - v2) * m; const s = Math.sin(Math.PI * Math.pow(v, .82)); out.y = s * s * lerp(.1, .24, run); out.p = lerp(.62, -.26 * (1 - run * .6), ss(0, .85, v)) + s * run * .5; }
+  else { const v = (u - st) / (1 - st), m = -stride * (1 - st), v2 = v * v, v3 = v2 * v; out.z = (2 * v3 - 3 * v2 + 1) * -A + (v3 - 2 * v2 + v) * m + (-2 * v3 + 3 * v2) * A + (v3 - v2) * m; const s = Math.sin(Math.PI * Math.pow(v, .9)); out.y = Math.pow(Math.max(0, s), 1.25) * lerp(.1, .22, run); out.p = lerp(.62, -.26 * (1 - run * .6), ss(0, .85, v)) + s * s * run * .4; }
   out.y += Math.max(0, out.p) * .085; return out; }
 function solveLeg(m, l, x, y, z, pitch) { // target in body space
   _iq.copy(m.hips.quaternion).invert(); _f.set(x, y, z).sub(m.hips.position).applyQuaternion(_iq); _f.x -= l.hip.position.x; const side = Math.hypot(_f.x, _f.y); let d = Math.hypot(_f.z, side); if (d > SOFT) d = SOFT + (REACH - SOFT) * (1 - Math.exp(-(d - SOFT) / (REACH - SOFT))); d = Math.max(d, .22); const a = Math.atan2(_f.z, side), phi = Math.acos(clamp(d / (2 * LEG), -1, 1));
-  l.hip.rotation.set(-(a + phi), 0, Math.atan2(_f.x, -_f.y)); l.knee.rotation.x = 2 * phi; l.foot.rotation.set(-(l.hip.rotation.x + l.knee.rotation.x) - m.hips.rotation.x + pitch, 0, -l.hip.rotation.z * .8); }
+  l.hip.rotation.order = 'ZXY'; l.hip.rotation.set(-(a + phi), 0, Math.atan2(_f.x, -_f.y)); l.knee.rotation.x = 2 * phi; l.foot.rotation.set(-(l.hip.rotation.x + l.knee.rotation.x) - m.hips.rotation.x + pitch, 0, -l.hip.rotation.z * .8); }
 const _fp = [{ z: 0, y: 0, p: 0 }, { z: 0, y: 0, p: 0 }];
 // s: {t, dt, speed, phase, lx, lz (travel direction relative to facing), a (attack clock), power, swing, block, draw, cast, dead, stag, sneak, swim, ride, sit, armed, bank, lean}
 function poseHumanoid(m, s) {

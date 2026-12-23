@@ -113,13 +113,15 @@ const CU = { env: { value: envRT.texture }, envD: { value: envRT.depthTexture },
   atlas: { value: atlas }, sets: { value: setTex }, view: { value: new THREE.Vector4() }, eg: { value: new THREE.Vector4() }, hg: { value: new THREE.Vector4() },
   lampS: { value: lampV.map(() => new THREE.Vector2()) }, lampC: { value: lampC }, res: { value: new THREE.Vector2() }, esz: { value: new THREE.Vector2(...ESZ) }, hsz: { value: new THREE.Vector2(...HSZ) },
   footS: { value: new THREE.Vector2() }, hoff: { value: new THREE.Vector2() }, flash: { value: 0 }, time: { value: 0 }, slashI: { value: 0 }, slashS: { value: new THREE.Vector2() }, slashC: { value: V(.75, .85, 1) },
-  haze: { value: V(.11, .12, .19) }, hazeK: { value: 1 }, hurt: { value: 0 }, grade: { value: V(1, 1, 1) } };
+  haze: { value: V(.11, .12, .19) }, hazeK: { value: 1 }, hurt: { value: 0 }, day: { value: 0 }, cloud: { value: 0 }, sunC: { value: V() }, sunD: { value: new THREE.Vector4(1, 0, 0, 0) }, grade: { value: V(1, 1, 1) } };
 const composite = new THREE.Scene();
 composite.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: CU, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true, extensions: { fragDepth: true },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.0,1.0); }`,
   fragmentShader: `
-  uniform sampler2D env, envD, her, herD, atlas, sets; uniform vec4 view, eg, hg; uniform vec2 lampS[${NL}], footS, hoff, res, esz, hsz; uniform vec3 lampC[${NL}], haze, slashC, grade; uniform float flash, time, slashI, hazeK, hurt; uniform vec2 slashS; varying vec2 vUv;
+  uniform sampler2D env, envD, her, herD, atlas, sets; uniform vec4 view, eg, hg; uniform vec2 lampS[${NL}], footS, hoff, res, esz, hsz; uniform vec3 lampC[${NL}], haze, slashC, grade; uniform float flash, time, slashI, hazeK, hurt, day, cloud; uniform vec3 sunC; uniform vec4 sunD; uniform vec2 slashS; varying vec2 vUv;
   float hash(vec2 p){ p = mod(p, 1024.0); return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+  float vn(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.0-2.0*f); return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), f.x), mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), f.x), f.y); }
+  float leafLight(vec2 q){ return vn(q*vec2(0.55,0.8))*0.40 + vn(q*vec2(1.5,2.4) + 17.0)*0.38 + vn(q*vec2(3.7,6.1) + 5.0)*0.22; }
   float pick(vec2 cell){ float h = hash(cell), g = hash(floor(cell/vec2(5.0,1.0)) + 3.1); return floor((h < 0.55 ? g : h)*7.999); }
   float sym(vec2 q, vec2 size, float id, float slot){
     float gl = floor(texture2D(sets, vec2((slot+0.5)/8.0, (id+0.5)/32.0)).r*255.0 + 0.5);
@@ -172,23 +174,33 @@ composite.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
       float a2 = sym(p2/ec + vec2(0.5,0.43), ec, id, pick(floor(p2/ec+vec2(0.5,0.43))+17.0));
       float a1 = sym(p/ec, ec, id, pick(ei + wv));
       float drop = sym(p/ec + vec2(-0.16,0.13), ec, id, pick(ei + wv));
-      col = base*(id == ${IDS.snow}.0 || water ? 0.26 : 0.09);
-      col = mix(col, base*0.46, a3);
-      col = mix(col, base*0.74, a2*0.92);
-      col *= 1.0 - 0.6*drop;
-      col = mix(col, base*1.62*wet + 0.014, a1*(0.55 + 0.45*min(1.0,wet)));
+      col = base*mix(id == ${IDS.snow}.0 || water ? 0.26 : 0.09, 0.62, day);
+      col = mix(col, base*mix(0.46, 0.7, day), a3);
+      col = mix(col, base*mix(0.74, 0.9, day), a2*0.92);
+      col *= 1.0 - mix(0.6, 0.4, day)*drop;
+      col = mix(col, base*mix(1.62, 1.45, day)*wet + 0.014, a1*(0.55 + 0.45*min(1.0,wet)));
     }
     if(id < 0.5) col = vec3(0.012,0.012,0.022);
     if(!isHero){ float near = 0.0; for(int i=0;i<8;i++){ float a = float(i)*0.785; vec2 q = hp + vec2(cos(a), sin(a))*0.085;
         vec2 u = (floor(q/hc) - hg.xy + 0.5)/hsz; near += step(texture2D(herD, u).x, 0.999); }
       col *= 1.0 - 0.45*min(1.0, near/3.0); }
     if(!isHero){ vec2 d = (p - footS)*vec2(1.0,2.2); col *= 1.0 - 0.45*exp(-dot(d,d)*7.0); }
+    if(sunD.w > 0.01){ // light falling through leaves: pools that stretch away from the sun as it sinks, lit one symbol at a time
+      vec2 c = isHero ? footS + vec2(0.0, 0.5) : (ei + 0.5)*ec, d = sunD.xy; float m = 0.0;
+      for(int i=0;i<4;i++){ float t = float(i)/3.0; m = max(m, leafLight(c - d*sunD.z*t)*(1.0 - 0.10*t)); }
+      float lit = smoothstep(0.56, 0.74, m);
+      col *= 1.0 - sunD.w*0.34*(1.0 - lit)*step(0.5, day + 0.4);
+      col += (col*1.15 + base*0.12)*sunC*lit*sunD.w*(isHero ? 0.5 : 1.0);
+      float sh = vn(vec2(dot(p, vec2(-d.y, d.x))*0.85, 3.0)); vec2 up = vUv; // slanted shafts when the sun is low
+      col += sunC*0.10*sunD.w*smoothstep(1.2, 3.2, sunD.z)*smoothstep(0.52, 0.86, sh)*smoothstep(0.15, 1.0, up.y);
+    }
+    if(cloud > 0.0){ vec2 q = p*0.16 + vec2(time*0.045, time*0.012); float cl = sin(q.x*1.3 + sin(q.y*1.7 + 1.0)*1.4)*sin(q.y*1.1 - 0.4 + sin(q.x*0.8)*1.2); col *= 1.0 - cloud*0.42*smoothstep(0.05, 0.6, cl); }
     float n = 0.5 + 0.5*sin(p.x*0.9 + time*0.25 + sin(p.y*1.7))*sin(p.y*1.1 - time*0.18);
     col = mix(col, haze, clamp((smoothstep(1.0, 9.0, p.y - view.y - view.w*0.5)*0.45 + n*0.06)*hazeK, 0.0, 0.8));
     vec2 sl = p - slashS; col += slashI*slashC*(0.5*exp(-dot(sl,sl)*3.0) + 0.6*exp(-dot(sl,sl)*40.0));
-    for(int i=0;i<${NL};i++){ vec2 l = p - lampS[i]; float r = dot(l,l); if(r < 9.0) col += lampC[i]*(0.16*exp(-r*0.9) + 0.36*exp(-r*14.0)); }
+    vec3 glow = vec3(0.0); for(int i=0;i<${NL};i++){ vec2 l = p - lampS[i]; float r = dot(l,l); if(r < 9.0) glow += lampC[i]*(0.16*exp(-r*0.9) + 0.36*exp(-r*14.0)); l.y = (l.y + 0.7)*1.35; r = dot(l,l); if(r < 40.0) glow += (col*2.6 + base*0.16)*lampC[i]*(0.75*exp(-r*0.13) + 0.6*exp(-r*0.9)); }
     col += flash*vec3(0.22,0.25,0.36)*(0.4 + lum*2.0);
-    col *= grade;
+    col = col*grade + glow;
     vec2 e = vUv - 0.5; float vg = dot(e,e); col *= 1.0 - vg*0.55; col = mix(col, vec3(0.55,0.03,0.05), hurt*smoothstep(0.12, 0.5, vg));
     gl_FragColor = vec4(col, 1.0);
     gl_FragDepthEXT = min(ed, isHero ? hd : ed);
@@ -245,9 +257,9 @@ const flush = ps => ps.m.geometry.attributes.iPos.needsUpdate = true;
 const WX = { // weather looks: colour, symbols, fall speed, sideways drift, size
   rain: { c: [.5, .56, .72], ch: '||/\'', v: .9, dx: .8, s: [.07, .17], n: 700, splash: 1 }, storm: { c: [.55, .6, .78], ch: '||//', v: 1.3, dx: 2.4, s: [.09, .2], n: 800, splash: 1 },
   snow: { c: [.8, .84, .95], ch: '*.o\'', v: .13, dx: .7, s: [.04, .1], n: 520 }, blizzard: { c: [.8, .84, .95], ch: '*.-~', v: .42, dx: 4.5, s: [.05, .13], n: 800 },
-  ash: { c: [.6, .42, .36], ch: '.,*;', v: .08, dx: .9, s: [.04, .08], n: 380 }, clear: { n: 0 }, fog: { n: 0 }, petals: { c: [.75, .3, .3], ch: '*,\'', v: .1, dx: 1.2, s: [.05, .09], n: 120 } };
+  ash: { c: [.6, .42, .36], ch: '.,*;', v: .08, dx: .9, s: [.04, .08], n: 380 }, clear: { n: 0 }, fog: { n: 0 }, petals: { c: [.75, .3, .3], ch: '*,\'', v: .1, dx: 1.2, s: [.05, .09], n: 120 }, blossom: { c: [.95, .7, .8], ch: '*.\'', v: .07, dx: 1, s: [.04, .08], n: 110 } };
 const Weather = { kind: 'rain', amount: 1, ps: glyphs(over, 800, () => ({ c: [.5, .56, .72], ch: '|', s: .1 })), splash: glyphs(over, 420, () => ({ c: jit([.66, .72, .9]), ch: pickC('o*.\'+'), s: rnd(.035, .075) })), mist: glyphs(over, 260, () => ({ c: jit([.5, .52, .68]), ch: pickC('.:\''), s: rnd(.04, .07) })),
-  set(kind) { if (kind === this.kind && this.ready) return; this.kind = kind; this.ready = true; const w = WX[kind], a = this.ps.m.geometry.attributes; this.ps.m.geometry.instanceCount = Math.max(1, w.n); if (!w.n) return;
+  amt: 1, next: null, set(kind, now) { if (kind === this.kind && this.ready) { this.next = null; return; } if (!now && this.ready) { this.next = kind; return; } this.amt = now ? 1 : 0; this.next = null; this.kind = kind; this.ready = true; const w = WX[kind], a = this.ps.m.geometry.attributes; this.ps.m.geometry.instanceCount = Math.max(1, w.n); if (!w.n) return;
     for (let i = 0; i < w.n; i++) { const c = jit(w.c); a.iCol.setXYZ(i, ...c); a.iA.setXY(i, CHARS.indexOf(pickC(w.ch)), rnd(...w.s)); } a.iCol.needsUpdate = a.iA.needsUpdate = true; } };
 Weather.ps.m.material = gmat.clone(); Weather.ps.m.material.uniforms = Object.assign({}, OU, { k: { value: 1 } });
 let groundAt = () => 0;
@@ -277,7 +289,7 @@ addEventListener('resize', resize);
 const Cam = { focus: V(), zoom: 0, auto: 0, shake: 0, vw: 10, vh: 7,
   update(dt, tx, ty, tz, snap) {
     this.shake *= Math.exp(-dt * 5); if (snap) this.focus.set(tx, ty, tz); else this.focus.lerp(_t.set(tx, ty, tz), 1 - Math.exp(-dt * 6));
-    const asp = renderer.domElement.width / renderer.domElement.height; this.vh = clamp((asp < 1 ? 9.5 : 7.4) + this.zoom + this.auto, 4, 15); this.vw = this.vh * asp; if (this.vw > 25) { this.vw = 25; this.vh = 25 / asp; }
+    const asp = renderer.domElement.width / renderer.domElement.height; this.vh = clamp((asp < 1 ? 10.5 : 8.4) + this.zoom + this.auto, 4, 15); this.vw = this.vh * asp; if (this.vw > 25) { this.vw = 25; this.vh = 25 / asp; }
     const f = this.focus, t = CU.time.value, sh = this.shake * (Settings.shake ? 1 : 0), cx = f.x + Math.sin(t * 71) * sh, cy = f.dot(UP) + Math.cos(t * 63) * sh;
     // cameras sit far back from the focus so depth stays precise anywhere on the map
     const d = 80 + f.dot(BACK); for (const c of [envCam, heroCam, viewCam]) { c.position.copy(BACK).multiplyScalar(d); c.quaternion.setFromEuler(_e.set(-EL, 0, 0, 'XYZ')); c.updateMatrixWorld(); }
@@ -298,11 +310,11 @@ function renderFrame() {
 // weather, splashes and mist stay around the player
 function updateWeather(time, outdoors) {
   const f = Cam.focus, w = WX[Weather.kind], hw = Cam.vw / 2, cx = f.x, cy = f.dot(UP), ps = Weather.ps;
-  ps.m.visible = outdoors && w.n > 0; Weather.splash.m.visible = outdoors && !!w.splash; ps.m.material.uniforms.k.value = Cam.vh / 8.5;
-  if (ps.m.visible) { const d0 = f.dot(BACK); for (let i = 0; i < w.n; i++) { const d = ps.d[i]; let k = (d[1] - time * w.v * (1 + d[3] * .4)) % 1; if (k < 0) k++; const sw = w.v < .5 ? Math.sin(time * .8 + i) * .35 : 0;
+  const wd = clamp(time - (Weather.lt || time), 0, .1); Weather.lt = time; if (Weather.next) { Weather.amt -= wd / 3.5; if (Weather.amt <= 0 || !w.n) { Weather.ready = false; const k = Weather.next; Weather.set(k); } } else Weather.amt = Math.min(1, Weather.amt + wd / 7); const wn = w.n ? Math.max(1, Math.round(w.n * clamp(Weather.amt))) : 0; ps.m.geometry.instanceCount = Math.max(1, wn); ps.m.visible = outdoors && wn > 0; Weather.splash.m.visible = outdoors && !!w.splash; ps.m.material.uniforms.k.value = Cam.vh / 8.5;
+  if (ps.m.visible) { const d0 = f.dot(BACK); for (let i = 0; i < wn; i++) { const d = ps.d[i]; let k = (d[1] - time * w.v * (1 + d[3] * .4)) % 1; if (k < 0) k++; const sw = w.v < .5 ? Math.sin(time * .8 + i) * .35 : 0;
     let px = d[0] * 2.6 - 1.3 - (1 - k) * -w.dx / hw * 1.0 * (w.v < .5 ? 1 : 1); px = ((px + 1.3) % 2.6 + 2.6) % 2.6 - 1.3; const X = cx + px * hw + sw, Y = cy + (k - .5) * Cam.vh * 1.15, D = d0 + 8 + d[2] * 6; setP(ps, i, X, Y * UP.y + BACK.y * D, Y * UP.z + BACK.z * D); } flush(ps); }
   const hs = (i, q) => { const n = Math.sin((q % 997) * 12.9898 + i * 78.233) * 43758.5453; return n - Math.floor(n); };
-  if (Weather.splash.m.visible) { Weather.splash.d.forEach((d, i) => { const c = time * 2.4 + d[3], n = Math.floor(c), q = c - n; if (q > .3) return setP(Weather.splash, i, 0, -990, 0); const x = f.x + (hs(i, n) - .5) * 18, z = f.z + (hs(i, n + 3.7) - .5) * 18; setP(Weather.splash, i, x, Math.max(0, groundAt(x, z)) + .1 + q * .14, z); }); flush(Weather.splash); }
+  Weather.splash.m.geometry.instanceCount = Math.max(1, Math.round(420 * clamp(Weather.amt))); if (Weather.splash.m.visible) { Weather.splash.d.forEach((d, i) => { const c = time * 2.4 + d[3], n = Math.floor(c), q = c - n; if (q > .3) return setP(Weather.splash, i, 0, -990, 0); const x = f.x + (hs(i, n) - .5) * 18, z = f.z + (hs(i, n + 3.7) - .5) * 18; setP(Weather.splash, i, x, Math.max(0, groundAt(x, z)) + .1 + q * .14, z); }); flush(Weather.splash); }
   const wrap = (v, c) => (((v - c) % 16) + 24) % 16 - 8 + c, base = f.y - .9;
   Weather.mist.d.forEach((d, i) => setP(Weather.mist, i, wrap(d[0] * 16 + Math.sin(time * .3 + i) * .4, f.x), base + .3 + d[1] * 1.6 + Math.sin(time * .5 + i * 2) * .1, wrap(d[2] * 16, f.z))); flush(Weather.mist);
 }
