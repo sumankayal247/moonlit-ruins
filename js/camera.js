@@ -13,6 +13,7 @@ const View = { idle: 0, held: -99, hole: 0, ht: 0,
     if (Settings.cine) {
       if (who) { close = 3.1; tilt = -.16; Cam.offT.set((who.x - p.x) / 2, -.55, (who.z - p.z) / 2); }
       else if (p.seat && this.idle > 1.5) { close = 2; tilt = -.1; if (this.idle > 7) Cam.yawT += dt * .045; }
+      else if (time - (this.kill || -9) < .9) { close = 2.2; tilt = -.1; }
       else if (p.dead) { close = 2.4; Cam.yawT += dt * .12; }
       else if (this.idle > 50 && !space.shut) { close = 1; tilt = -.08; Cam.yawT += dt * .04; }
     }
