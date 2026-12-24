@@ -48,11 +48,14 @@ A game hour is two real minutes; a season is six days. Measured from the referen
 ## Movement
 The demo's legs were clamped at the end of their reach, so knees snapped. Legs now follow a planned foot path with two-bone IK.
 
-| At 60 fps | Demo | Now |
+For a long time the hips sat too low for the length of the legs, so everyone walked in a half squat. The hips are now at standing height, the foot rolls from heel to ball, the leg trails behind the hip, and steps are longer and slower.
+
+| `tools/gait.js`, at 60 fps | Before | Now |
 |---|---|---|
-| Planted-foot slide, walking | 0.103 m/s | 0.015 m/s |
-| Planted-foot slide, running (demo) / jogging (now) | 0.095 m/s | 0.009 m/s |
-| Largest knee jump in one frame, running / jogging | 20.2° | 9.5° |
+| Knee bend with the body over the foot, walking / jogging | 63° / 78° | 23° / 46° |
+| Thigh reach behind the hip, walking / sprinting | 0° / 22° | 19° / 36° |
+| Steps a second, walking / jogging / sprinting | 2.9 / 3.9 / 4.1 | 2.3 / 2.7 / 3.1 |
+| Slide of the ball of the planted foot, walking / jogging | 0.20 / 0.36 m/s | 0.03 / 0.02 m/s |
 
 Joints are springs, not set angles, so a stop, a turn or a hit carries through the body and settles. Standing feet stay planted and step when left behind. Measured before and after: largest joint jump on sitting down 67.8 → 5.6, foot slide while attacking 3.59 → 1.42, while stopping 0.46 → 0.23.
 
@@ -109,6 +112,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `opening.js [seed] [race]` | Letter to ruins on five worlds, including a save and load half way: pass |
 | `openfights.js [seed]` | A plain bot with only the gear the opening gives gets through its fights and the first quest in 14 of 15 runs |
 | `orders.js` | Five orders joined at once and each led, by contracts, with a save in between: pass. A plain bot with wands and staves wins 22 of 24 level-matched fights; both losses are to a wyrm at level 25, without potions |
+| `gait.js` | Knee bend, foot slide, step rate and knee jumps at five speeds: see Movement |
 | `memory.js` | Peak about 470 MB for the whole browser |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 6 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
