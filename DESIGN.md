@@ -113,6 +113,20 @@ Water mirrors the bank, the hero and the lamps, and at night the cracked moon li
 ## Guilds and ranks
 `js/guilds.js`. Membership is not exclusive: all four guilds and one side of the war can be joined, and led, in one life. A chapter of a guild's story is worth three marks, a contract one; ranks two to four take 6, 10 and 14 marks, and the last is only given by the story. Each rank adds a lasting bonus, a gift and a stipend. Members greet you by title, guards recognise officers, and the cloak can carry any guild's colours. The Journal has a page for all of it.
 
+## Sound
+Nothing is recorded: every sound is made in code while you play (`js/audio.js`, `js/score.js`, `js/ambience.js`).
+- **Music** has six moods (roads, towns, night, dungeons, fights, bosses), shares one lantern theme, is coloured by the land you are in, and hands over with a sting when a fight is won.
+- **Places** have their own echo: open air, wooden rooms, halls, caves, stone, ice. Wind, rain on a roof, water, fires, birds, owls, frogs, far wolves, anvils, chatter and dripping dungeons come from where they are.
+- **Creatures and people** have 27 kinds of voice, each with calls for noticing, attacking, being hurt and dying.
+- **Fighting**: each weapon swings with its own weight; a hit sounds of flesh, bone, metal, stone, shell or ghost; steps and hooves follow the ground.
+- **Magic**: nine families of cast, burst and held hum. Settings has sliders for music, effects and surroundings.
+
+## Casting
+Tap for a quick flick that changes hands; hold for up to a second and a bit to gather more than double the strength for 1.8 times the magicka. A hit or a dodge breaks it. Hands, bolts, bursts and burning ground throw coloured light (`js/cast.js`), always inside the same six lamps.
+
+## Small things
+In `js/small.js`. Every inn has three rooms with doors: hire the first until noon, pick the others. Food and goods lie on tables to take or steal; barrels, crates, sacks and shelves can be searched; lamps can be snuffed, and the dark helps a thief; missed arrows stay in the ground and some come back from bodies; ale goes to your head; wells and campfires work; innkeepers and smiths buy firewood; people remark on drawn steel, magic, sneaking, blood and nakedness.
+
 ## Staying light
 The world is 32-bit seeds, not files. Only nearby chunks exist; the ground is one small wrapping texture; one patch of grass follows the camera. If a machine falls under 40 frames a second the game lowers its drawing resolution and grass by itself.
 
@@ -129,6 +143,8 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `gait.js` | Knee bend, foot slide, step rate and knee jumps at five speeds: see Movement |
 | `body.js` | Bars grow by use, costs fall, old and new saves load: pass |
 | `doors.js [seed]` | Every door in every city and village, day and night, with and without lockpicks, then breaking in loudly and quietly: pass |
+| `sound.js [effects, voices, music, places]` | Renders every sound without speakers and measures it: none silent, broken or clipped. Nobody has judged how it sounds |
+| `small.js [seed]` | Rents and sleeps in all 30 inns, tries every locked room, uses each small thing, casts every spell quickly and gathered, on three worlds: pass |
 | `life.js [seed]` | Follows a city and a village through a day, indoors and out, and lists what everybody does: pass |
 | `memory.js` | Whole browser, alone: about 390 MB in quiet play; peaks of 507 MB at 1280×720 and 536 MB at 1920×1080; highest seen in any run 567 MB (an empty browser is 215 MB). Flat over 350 area changes |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 6 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
