@@ -67,6 +67,12 @@ Horses come in four coats and stand at every capital's stables. From the saddle 
 ## Daily lives
 Townsfolk wake, eat, work or sweep, lunch on the benches, stroll between five and half past six, spend some evenings at the inn, and sleep in beds. It goes on indoors while you watch. Children play tag, guards walk a short beat, and two people who meet hold a conversation out loud, sometimes about you.
 
+## A body that learns
+Besides levels and skills, three things grow by being used (`js/body.js`), each from 0 to 50: stamina spent builds Endurance, magicka spent builds Focus, wounds survived build Toughness. A level adds 2 to that bar, 1.5% to how fast it returns, and makes it 0.6% cheaper to use (for Toughness, 0.3% less damage taken). Every tenth level is a named rank and adds 10 more. Using the last quarter of a bar teaches half as much again; sprinting counts half. A drained runner must get a quarter of the bar back before sprinting again.
+
+## Locks
+No door is closed for good. At night shops and homes show `Locked` and how hard the lock is, and a lockpick opens them, as it does houses for sale and the hidden tithe house. Picking a lock in sight of somebody is a crime. Indoors, footsteps wake the owner, who warns you twice and then calls the guard; sneaking mostly avoids it.
+
 ## The opening
 Quest `m0`, *The Chapel Road* (`js/prologue.js`). Everything in it is paid off later: the letter (`x19`), the coat and the old woman (`d4`), the empty hook (`m9`).
 
@@ -121,6 +127,8 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `openfights.js [seed]` | A plain bot with only the gear the opening gives gets through its fights and the first quest in 14 of 15 runs |
 | `orders.js` | Five orders joined at once and each led, by contracts, with a save in between: pass. A plain bot with wands and staves wins 22 of 24 level-matched fights; both losses are to a wyrm at level 25, without potions |
 | `gait.js` | Knee bend, foot slide, step rate and knee jumps at five speeds: see Movement |
+| `body.js` | Bars grow by use, costs fall, old and new saves load: pass |
+| `doors.js [seed]` | Every door in every city and village, day and night, with and without lockpicks, then breaking in loudly and quietly: pass |
 | `life.js [seed]` | Follows a city and a village through a day, indoors and out, and lists what everybody does: pass |
 | `memory.js` | Peak about 495 MB for the whole browser |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 6 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
