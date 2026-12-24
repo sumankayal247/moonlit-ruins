@@ -22,7 +22,7 @@ A solo open-world RPG in the spirit of Skyrim, in this repository's text-symbol 
 | [Armour is worth 0.12% a point, capped at 80%](https://en.UESP.net/wiki/Skyrim:Armor) | Same shape and cap |
 | [Shops restock every 48 hours](https://en.uesp.net/wiki/Skyrim:Merchants) | Same |
 | [Zones have level ranges](https://ck.uesp.net/wiki/Encounter_Zone) | Each hold has a minimum and maximum level |
-| [People follow daily schedules](https://en.wikipedia.org/wiki/Radiant_AI) | `npcPlace` in `js/npc.js` |
+| [People follow daily schedules](https://en.wikipedia.org/wiki/Radiant_AI) | `npcPlace` in `js/npc.js`, `Life` in `js/life.js` |
 
 Bounty sizes, stealth, the price formula and respawn times come from general knowledge of the genre. They were **not** checked against a source.
 
@@ -57,7 +57,15 @@ For a long time the hips sat too low for the length of the legs, so everyone wal
 | Steps a second, walking / jogging / sprinting | 2.9 / 3.9 / 4.1 | 2.3 / 2.7 / 3.1 |
 | Slide of the ball of the planted foot, walking / jogging | 0.20 / 0.36 m/s | 0.03 / 0.02 m/s |
 
-Joints are springs, not set angles, so a stop, a turn or a hit carries through the body and settles. Standing feet stay planted and step when left behind. Measured before and after: largest joint jump on sitting down 67.8 → 5.6, foot slide while attacking 3.59 → 1.42, while stopping 0.46 → 0.23.
+Joints are springs, not set angles, so a stop, a turn or a hit carries through the body and settles. Both hands hold a two-handed weapon wherever the swing takes it, and a heavy blow stops at the ground. Standing feet stay planted and step when left behind. Measured before and after: largest joint jump on sitting down 67.8 → 5.6, foot slide while attacking 3.59 → 1.42, while stopping 0.46 → 0.23.
+
+## Creatures and horses
+`js/beasts.js` lofts one skin over a skeleton for each creature, then paints and tufts it in code. Copies share one shape in memory. Four-legged animals walk, trot and gallop by the length of their own legs, with the spine bending in the gallop. Trolls, giants and gnarls use the same skeleton as people under a body of their own.
+
+Horses come in four coats and stand at every capital's stables. From the saddle you can swing a weapon or draw a bow; a hit worth a fifth of your health, or a staggering one, throws you off.
+
+## Daily lives
+Townsfolk wake, eat, work or sweep, lunch on the benches, stroll between five and half past six, spend some evenings at the inn, and sleep in beds. It goes on indoors while you watch. Children play tag, guards walk a short beat, and two people who meet hold a conversation out loud, sometimes about you.
 
 ## The opening
 Quest `m0`, *The Chapel Road* (`js/prologue.js`). Everything in it is paid off later: the letter (`x19`), the coat and the old woman (`d4`), the empty hook (`m9`).
@@ -113,7 +121,8 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `openfights.js [seed]` | A plain bot with only the gear the opening gives gets through its fights and the first quest in 14 of 15 runs |
 | `orders.js` | Five orders joined at once and each led, by contracts, with a save in between: pass. A plain bot with wands and staves wins 22 of 24 level-matched fights; both losses are to a wyrm at level 25, without potions |
 | `gait.js` | Knee bend, foot slide, step rate and knee jumps at five speeds: see Movement |
-| `memory.js` | Peak about 470 MB for the whole browser |
+| `life.js [seed]` | Follows a city and a village through a day, indoors and out, and lists what everybody does: pass |
+| `memory.js` | Peak about 495 MB for the whole browser |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 6 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |

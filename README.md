@@ -11,7 +11,7 @@ An open-world solo RPG drawn entirely in text symbols. Nine holds, 233 places, 6
 | Block, parry / dodge | right click or K / Alt or V | BLOCK / DODGE |
 | Spell / Echo | Q / F | SPELL / ECHO |
 | Talk, open, gather | E | USE |
-| Sneak / horse | C / H | SNEAK / HORSE |
+| Sneak / horse (buy one at a capital's stables; attack and bow work from the saddle) | C / H | SNEAK / HORSE |
 | Turn the view | middle-drag, or `,` and `.` | two fingers |
 | Order your companion (attack that, or wait / follow) | Y | tap their portrait |
 | Shield bash / riposte | attack while blocking / attack right after a parry or last-instant dodge | same |
