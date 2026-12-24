@@ -130,7 +130,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `body.js` | Bars grow by use, costs fall, old and new saves load: pass |
 | `doors.js [seed]` | Every door in every city and village, day and night, with and without lockpicks, then breaking in loudly and quietly: pass |
 | `life.js [seed]` | Follows a city and a village through a day, indoors and out, and lists what everybody does: pass |
-| `memory.js` | Peak about 495 MB for the whole browser |
+| `memory.js` | Whole browser, alone: about 390 MB in quiet play; peaks of 507 MB at 1280×720 and 536 MB at 1920×1080; highest seen in any run 567 MB (an empty browser is 215 MB). Flat over 350 area changes |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 6 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
