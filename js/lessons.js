@@ -36,5 +36,5 @@ const Lessons = { t: 0, q: [], busy: 0, out: 0,
   // told once in a lifetime; `now` puts it ahead of the others
   teach(k, now) { if (G.facts['les_' + k]) return; G.facts['les_' + k] = 1; now ? this.q.unshift(k) : this.q.push(k); if (now) this.busy = 0; },
   reset() { this.q = []; this.busy = 0; this.out = time; },
-  update(dt) { if ((this.busy -= dt) <= 0 && this.q.length && !UI.open && !P1.dead) { const k = this.q.shift(); UI.hint(LESSONS[k][0] + '. ' + this.text(k), 12); this.busy = 13; }
-    if ((this.t -= dt) > 0) return; this.t = .5; if (Prologue.before() || UI.open || P1.dead || this.q.length) return; for (const k in LESSONS) if ((P1.combat <= 0 || ['rings', 'potion', 'breath', 'wand', 'bow', 'magic'].includes(k)) && LESSONS[k][3] && !G.facts['les_' + k] && LESSONS[k][3]()) return this.teach(k); } };
+  update(dt) { const calm = P1.combat <= 0 && !UI.bT; if ((this.busy -= dt) <= 0 && this.q.length && !UI.open && !P1.dead && (calm || Prologue.on() || this.q[0] === 'potion')) { const k = this.q.shift(); UI.hint(LESSONS[k][0] + '. ' + this.text(k), 12); this.busy = 13; }
+    if ((this.t -= dt) > 0) return; this.t = .5; if (Prologue.before() || UI.open || P1.dead) return; if (this.q.length && !(P1.combat > 0)) return; for (const k in LESSONS) if ((P1.combat <= 0 || ['rings', 'potion', 'breath', 'wand', 'bow', 'magic'].includes(k)) && LESSONS[k][3] && !G.facts['les_' + k] && LESSONS[k][3]()) return this.teach(k, k === 'potion'); } };

@@ -27,7 +27,7 @@ const Life = {
     if (act === 'counter' && D.master && !used('m')) return { id: 'm', x: D.master.x, z: D.master.z, fy: 0, sit: D.master.sit }; if (act === 'music' && D.stage && !used('g')) return { id: 'g', x: D.stage.x, z: D.stage.z, fy: 0 }; if (act === 'guard' && D.guardSpots) { const p = D.guardSpots[e.npc.gs]; return { id: 'w' + e.npc.gs, x: p.x, z: p.z, fy: Math.PI }; }
     if (act === 'warm' && hearth) for (let i = 0; i < 3; i++) if (!used('h' + i)) return { id: 'h' + i, x: hearth.x + [0, 1.1, -1.1][i], z: hearth.z + 1.75, fy: Math.PI + [0, .5, -.5][i] }; return stand();
   },
-  here(n) { return !G.gone[n.id] && !G.gone[n.key] && n.key !== G.fol && npcPlace(n, G.hour).b === space.b.id; },
+  here(n) { return !G.gone[n.id] && !G.gone[n.key] && !Deeds.gone(n) && n.key !== G.fol && npcPlace(n, G.hour).b === space.b.id; },
   settle(e) { const q = e.sl; e.x = q.x; e.z = q.z; e.vx = e.vz = 0; e.goal = 0; if (q.fy !== undefined) { e.fy = q.fy; e.yaw = q.fy; } else e.fy = undefined; e.sit = q.sit ? 1 : 0; e.lie = q.lie ? 1 : 0; e.play = e.act === 'music' ? 1 : 0; this.hold(e); },
   // fills a house as you walk in: everybody already at whatever the hour asks
   fill() { const l = W.byId[space.loc]; for (const n of npcsOf(l)) if (this.here(n)) { const act = this.want(n, G.hour % 24), o = { x: space.D.entry.x, z: space.D.entry.z }, e = spawnNpc(n, o.x, o.z, act === 'music' ? { play: 1 } : {}); e.act = act; e.sl = this.slot(e, act); this.settle(e); e.hx = e.x; e.hz = e.z; } this.t = 2; },

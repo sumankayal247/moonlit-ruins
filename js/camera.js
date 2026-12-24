@@ -3,7 +3,7 @@
 const View = { idle: 0, held: -99, hole: 0, ht: 0,
   nudge(turn, tilt) { Cam.yawT += turn; Cam.pitchT = clamp(Cam.pitchT + tilt, .4, 1.05); this.held = time; this.idle = 0; },
   step(n) { const q = Math.PI / 4; Cam.yawT = (Math.round(Cam.yawT / q) + n) * q; this.held = time; this.idle = 0; },
-  reset() { Cam.yawT = Math.round(Cam.yawT / 6.28319) * 6.28319; Cam.pitchT = EL; Cam.zoom = 0; },
+  reset() { Cam.yawT = Math.round(Cam.yawT / 6.28319) * 6.28319; Cam.pitchT = EL; Cam.zoom = Settings.zoom = .9; saveSettings(); },
   // is something tall standing on the line from you to the camera?
   hidden() { if (space.kind !== 'world') return false; const tn = Math.tan(Cam.axP || EL); let hit = false; for (let t = .8; t * tn < 5 && !hit; t += .55) { const x = P1.x + FLAT.x * t, z = P1.z + FLAT.z * t, y = t * tn; solidsNear(x, z, s => { if (hit) return; if (s.r) { if (s.r >= .4 && y > 1 && Math.hypot(s.x - x, s.z - z) < s.r + .75) hit = true; } else if (Math.min(s.x1 - s.x0, s.z1 - s.z0) > .9 && x > s.x0 - .3 && x < s.x1 + .3 && z > s.z0 - .3 && z < s.z1 + .3) hit = true; }); } return hit; },
   update(dt) {
@@ -20,6 +20,6 @@ const View = { idle: 0, held: -99, hole: 0, ht: 0,
     // looking the way you walk: only for those who ask for it, and always on a winding stair
     const D = space.D; if (D && D.spire && time - this.held > 1.2) { const a = Math.atan2(p.x - D.spire.x, p.z - D.spire.z); if (Math.hypot(p.x - D.spire.x, p.z - D.spire.z) > D.spire.rt) Cam.yawT += angleDiff(a, Cam.yawT) * (1 - Math.exp(-dt * 3)); }
     else if (Settings.follow && mv && !p.atk && time - this.held > 1.5) { const d = angleDiff(Math.atan2(-p.vx, -p.vz), Cam.yawT); if (Math.abs(d) < 2.3) Cam.yawT += d * (1 - Math.exp(-dt * .9 * clamp(p.s.speed / 3))); }
-    if (D && D.spire) Cam.want = 2.4; else if (space.kind === 'world') { const l = nearLocs(p.x, p.z).find(q => q.t === 'spire'), d = l ? Math.hypot(l.x - p.x, l.z - 4 - p.z) : 99; if (d < 26 && p.combat <= 0 && !close) { const k = 1 - ss(12, 26, d); Cam.want = 5 * k; Cam.offT.set(0, 4.5 * k, 0); } }
+    if (p.combat > 0 && !close) Cam.want = Math.max(Cam.want || 0, space.kind === 'world' ? 1 : .4); if (D && D.spire) Cam.want = 2.4; else if (space.kind === 'world') { const l = nearLocs(p.x, p.z).find(q => q.t === 'spire'), d = l ? Math.hypot(l.x - p.x, l.z - 4 - p.z) : 99; if (d < 26 && p.combat <= 0 && !close) { const k = 1 - ss(12, 26, d); Cam.want = 5 * k; Cam.offT.set(0, 4.5 * k, 0); } }
     Cam.closeT = close; Cam.tiltT = tilt; if ((this.ht -= dt) < 0) { this.ht = .12; this.want = this.hidden() ? 1.7 : 0; } this.hole += (this.want - this.hole) * (1 - Math.exp(-dt * 7)); CUT.uHole.value = this.hole; CUT.uCut.value = space.kind !== 'world' && !(D && D.spire) ? 1 : 0;
   } };
