@@ -131,6 +131,7 @@ function foeSwing(e, o = {}) { const d = e.d, beast = !isHum(e), S = styleOf(e.m
 function foeFight(e, T, dt) {
   const d = e.d, s = e.s, q = dist2d(T, e), rng = e.reach + T.r, see = lineClear(e.x, e.z, T.x, T.z), hum = isHum(e), W = wits(e), a = Math.atan2(T.x - e.x, T.z - e.z), sp = e.sp, back = k => [e.x - Math.sin(a) * k, e.z - Math.cos(a) * k]; e.role = e.role || ROLE(e); e.cd -= dt; e.tk = (e.tk || 0) - dt; const think = e.tk <= 0; if (think) e.tk = .25 + Math.random() * .2;
   if (T === P1 && see) e.lk = [T.x, T.z];
+  if (T === P1 && space.kind === 'world' && !e.fly && !e.atk && e.r < .8) { const w = Flow.round(e); if (w) { steer(e, w[0], w[1], sp, dt); turn(e, Math.atan2(e.vx, e.vz), dt); return; } }
   if (!see && T === P1 && space.kind !== 'world') { const w = Flow.dir(e); steer(e, w ? w[0] : T.x, w ? w[1] : T.z, sp, dt); turn(e, Math.atan2(e.vx, e.vz), dt); return; }
   turn(e, a, dt, 9); const mates = ents.filter(o => o !== e && !o.dead && o.tgt === T && o.f === e.f && dist2d(o, T) < 12), busy = mates.filter(o => o.atk && o.atk.k !== 'cast' && o.atk.k !== 'bow').length, cap = (T === P1 ? 1 + Settings.diff : 2) + (mates.length > 3 ? 1 : 0), hurtP = e.hp / e.mhp;
   // nerve: the wounded back off to drink or run, if there is anything left to live for

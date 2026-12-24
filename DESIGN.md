@@ -133,6 +133,8 @@ In `js/small.js`. Every inn has three rooms with doors: hire the first until noo
 ## No two the same
 `js/places.js`. Nine capitals share five street plans and have nine landmarks; villages have four plans. A dungeon can be unlit, contested by two groups that fight each other, or home to one named foe; big rooms are given a purpose (feast hall, library, spring, altar, a captive to free...), and the gate before the last hall opens in one of five ways. After furnishing, a walk is made through the whole floor plan, and any furniture that shuts something off is taken away.
 
+The open country has large shapes of its own (`WILDMARK`: a drowned stump, stone rings, lava pools, a giant's ribs), about one in twenty patches of ground, never on a road. Outdoors, foes that hunt you follow a small way-map drawn round the hero (`Flow.field` and `Flow.round`), so they come round houses instead of pushing against them. A bandit chief you reach unseen can be spoken to: persuaded, paid or fought (`Deeds.parley`). On the first road the hero meets the carter who found the body (`Deeds.carter`).
+
 ## Options
 `js/options.js`. Any key can be moved, a gamepad presses the same keys, text size, high contrast, sounds in writing, hints off, "I am stuck", and a notice with a save button if something breaks. Hints sit under the quest line, and most wait until a fight is over.
 
@@ -165,4 +167,4 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 
 **Not tested:** a human playthrough, frame rate on a real graphics card, a real phone, Firefox and Safari. Playtime is an estimate from distances, word counts and fight lengths. It leaves out deaths, crafting, shopping and notice-board jobs.
 
-After changing anything, raise the number behind `?v=` in `index.html`, so that nobody plays half of an old version. `tools/deeds.js` checks what the world remembers and the options, `tools/places.js 0`, `1` and `2` that every door, chest and gate can be reached.
+After changing anything, raise the number behind `?v=` in `index.html`, so that nobody plays half of an old version. `tools/deeds.js` checks what the world remembers and the options, `tools/places.js 0` to `3` that every door, chest and gate can be reached.
