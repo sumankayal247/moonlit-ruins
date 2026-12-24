@@ -138,6 +138,9 @@ The open country has large shapes of its own (`WILDMARK`: a drowned stump, stone
 ## Options
 `js/options.js`. Any key can be moved, a gamepad presses the same keys, text size, high contrast, sounds in writing, hints off, "I am stuck", and a notice with a save button if something breaks. Hints sit under the quest line, and most wait until a fight is over.
 
+## What people say about themselves
+`js/chat.js`. Everybody keeps a life told in three parts, one more each time you ask. Townsfolk are tied in pairs who give both sides of the same story. Advice is always true: an unmarked place nearby (it goes on the map), somebody with a task you could take now, a weakness read from the monster table, or a tip of their trade. One greeting in six is a hint, a worry or a word about somebody else. People who gave you a task will repeat it, and the journal has the same words under "What was I told?".
+
 ## The endless tower
 Olm's Folly (`js/folly.js`) stands near the first capital and has no top. A floor is one open platform made from the climb's seed: seven shapes, five skins that change every ten floors, eleven kinds of company. The level is `2 + 1.35 x floor`, whoever you are, so a record means the same for everybody. From floor 3 a floor can have something wrong with it (`FOLLY_ODDS`). After each floor you keep one of three boons until you come down (`BOONS`; after a guardian, the rule-changing `GREAT`). Every fifth floor has a guardian and a landing.
 
@@ -169,6 +172,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; the three-part final boss, with perks: 4 of 6 at level 34, 2 of 6 at level 40, and 0 of 6 for a bot without perks; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
 | `letter.js [seed]` | The first task cannot be lost by walking out or skipping, and everybody who gives a task will repeat it |
+| `chat.js [seed]` | Everybody in every town: lives, pairs that match, advice that is true, conversations that fit the screen |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
 
