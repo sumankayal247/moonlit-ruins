@@ -127,6 +127,18 @@ Tap for a quick flick that changes hands; hold for up to a second and a bit to g
 ## Small things
 In `js/small.js`. Every inn has three rooms with doors: hire the first until noon, pick the others. Food and goods lie on tables to take or steal; barrels, crates, sacks and shelves can be searched; lamps can be snuffed, and the dark helps a thief; missed arrows stay in the ground and some come back from bodies; ale goes to your head; wells and campfires work; innkeepers and smiths buy firewood; people remark on drawn steel, magic, sneaking, blood and nakedness.
 
+## What the world remembers
+`js/deeds.js`. Every choice that sets a fact can be heard about later. People who left are gone from their usual place (`LEFT`), about fifty named people have small talk of their own (`OWN`) and lines that depend on what you did (`KNOW`), ordinary people mention your race, your past and the large events (`TOWN`), and gossip follows (`NEWS`). Whoever walks beside you says what they think of a kind or a hard choice, and it moves how close you are. The council's truce stops the war until the sky is mended. A favour owed to Jarl Lysa is called in.
+
+## No two the same
+`js/places.js`. Nine capitals share five street plans and have nine landmarks; villages have four plans. A dungeon can be unlit, contested by two groups that fight each other, or home to one named foe; big rooms are given a purpose (feast hall, library, spring, altar, a captive to free...), and the gate before the last hall opens in one of five ways. After furnishing, a walk is made through the whole floor plan, and any furniture that shuts something off is taken away.
+
+## Options
+`js/options.js`. Any key can be moved, a gamepad presses the same keys, text size, high contrast, sounds in writing, hints off, "I am stuck", and a notice with a save button if something breaks. Hints sit under the quest line, and most wait until a fight is over.
+
+## The last fight
+Vharos has three parts, at two thirds and one third of his health: shades, falling stars, a ring to roll through, a pull to run from. Between parts the lantern gives some health back. Bosses and elites cannot be staggered twice in a row. `tools/combat.js last` plays it.
+
 ## Staying light
 The world is 32-bit seeds, not files. Only nearby chunks exist; the ground is one small wrapping texture; one patch of grass follows the camera. If a machine falls under 40 frames a second the game lowers its drawing resolution and grass by itself.
 
@@ -135,7 +147,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 
 | Check | Result |
 |---|---|
-| `playquests.js <part> <parts> [seed]` | The 69 quests after the opening finish in three full runs (seed 3, half on 7 and half on 21, and seed 11, repeated after the latest changes), ending shown. The bot has a boosted hero and teleports: it proves quests can be finished, not that they are fun |
+| `playquests.js <part> <parts> [seed]` | The 70 quests after the opening finish in three full runs (seed 3, half on 7 and half on 21, and seed 11, repeated after the latest changes), ending shown. The bot has a boosted hero and teleports: it proves quests can be finished, not that they are fun |
 | `systems.js` | Menus (1,144 random clicks), 8 shop types, every city, village and building, 46 dungeons, crime, follower, horse, 48 days, saves: pass |
 | `opening.js [seed] [race]` | Letter to ruins on five worlds, including a save and load half way: pass |
 | `openfights.js [seed]` | A plain bot with only the gear the opening gives gets through its fights and the first quest in 14 of 15 runs |
@@ -147,8 +159,10 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `small.js [seed]` | Rents and sleeps in all 30 inns, tries every locked room, uses each small thing, casts every spell quickly and gathered, on three worlds: pass |
 | `life.js [seed]` | Follows a city and a village through a day, indoors and out, and lists what everybody does: pass |
 | `memory.js` | Whole browser, alone: about 390 MB in quiet play; peaks of 507 MB at 1280×720 and 536 MB at 1920×1080; highest seen in any run 567 MB (an empty browser is 215 MB). Flat over 350 area changes |
-| `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 6 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
+| `combat.js [bosses]` | A plain bot wins most level-matched fights; the three-part final boss, with perks: 4 of 6 at level 34, 2 of 6 at level 40, and 0 of 6 for a bot without perks; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
 
 **Not tested:** a human playthrough, frame rate on a real graphics card, a real phone, Firefox and Safari. Playtime is an estimate from distances, word counts and fight lengths. It leaves out deaths, crafting, shopping and notice-board jobs.
+
+After changing anything, raise the number behind `?v=` in `index.html`, so that nobody plays half of an old version. `tools/deeds.js` checks what the world remembers and the options, `tools/places.js 0`, `1` and `2` that every door, chest and gate can be reached.
