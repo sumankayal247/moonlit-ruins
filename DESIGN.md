@@ -168,6 +168,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `memory.js` | Whole browser, alone: about 390 MB in quiet play; peaks of 507 MB at 1280×720 and 536 MB at 1920×1080; highest seen in any run 567 MB (an empty browser is 215 MB). Flat over 350 area changes |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; the three-part final boss, with perks: 4 of 6 at level 34, 2 of 6 at level 40, and 0 of 6 for a bot without perks; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
+| `letter.js [seed]` | The first task cannot be lost by walking out or skipping, and everybody who gives a task will repeat it |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
 
