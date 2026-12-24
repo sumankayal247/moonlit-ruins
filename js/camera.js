@@ -11,11 +11,11 @@ const View = { idle: 0, held: -99, hole: 0, ht: 0,
     if (keys.has('Comma')) this.nudge(-dt * 1.9, 0); if (keys.has('Period')) this.nudge(dt * 1.9, 0);
     let close = 0, tilt = 0; Cam.offT.set(0, 0, 0); const who = UI.open === 'dlg' && ents.find(e => e.talk && !e.dead && dist2d(e, p) < 6);
     if (Settings.cine) {
-      if (who) { close = 3.1; tilt = -.16; Cam.offT.set((who.x - p.x) / 2, -.55, (who.z - p.z) / 2); }
-      else if (p.seat && this.idle > 1.5) { close = 2; tilt = -.1; if (this.idle > 7) Cam.yawT += dt * .045; }
-      else if (time - (this.kill || -9) < .9) { close = 2.2; tilt = -.1; }
+      if (who) { close = 3.1; tilt = -.16; Cam.offT.set((who.x - p.x) / 2, .27, (who.z - p.z) / 2); }
+      else if (p.seat && this.idle > 1.5) { close = 2; tilt = -.1; Cam.offT.y = .5; if (this.idle > 7) Cam.yawT += dt * .045; }
+      else if (time - (this.kill || -9) < .9) { close = 2.2; tilt = -.1; Cam.offT.y = .4; }
       else if (p.dead) { close = 2.4; Cam.yawT += dt * .12; }
-      else if (this.idle > 50 && !space.shut) { close = 1; tilt = -.08; Cam.yawT += dt * .04; }
+      else if (this.idle > 50 && !space.shut) { close = 1; tilt = -.08; Cam.offT.y = .3; Cam.yawT += dt * .04; }
     }
     // looking the way you walk: only for those who ask for it, and always on a winding stair
     const D = space.D; if (D && D.spire && time - this.held > 1.2) { const a = Math.atan2(p.x - D.spire.x, p.z - D.spire.z); if (Math.hypot(p.x - D.spire.x, p.z - D.spire.z) > D.spire.rt) Cam.yawT += angleDiff(a, Cam.yawT) * (1 - Math.exp(-dt * 3)); }

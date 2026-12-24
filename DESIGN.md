@@ -7,9 +7,9 @@ A solo open-world RPG in the spirit of Skyrim, in this repository's text-symbol 
 | | |
 |---|---|
 | World | 9 holds with their own land, weather and goods; 9 cities, 16 villages, 228 places; about 2.6 km across; roads, rivers, 10 dungeon themes with puzzles, traps, locks and bosses |
-| Story | 14 main quests; 4 guilds (18 quests); a war with two sides (8, of which one playthrough sees 4); 9 shrine quests; 20 side quests; endless notice-board jobs |
+| Story | 14 main quests; 4 guilds (18 quests) and a war with two sides (8, of which one playthrough sees 4), each with five ranks, gifts, a stipend and endless contracts; 9 shrine quests; 20 side quests; endless notice-board jobs |
 | People | 681, of which 51 are written characters. They sleep, work, eat at the inn and take shelter from storms |
-| Hero | 6 peoples, 15 skills, 75 perks, 18 spells, 10 Echoes, 9 birth signs, 275 items; smithing, alchemy, enchanting, cooking; followers, horses, houses, wyrms |
+| Hero | 6 peoples, 15 skills, 75 perks, 18 spells, 10 Echoes, 9 birth signs, 316 items; smithing, alchemy, enchanting, cooking; followers, horses, houses, wyrms |
 | Economy | Each hold makes one good and wants another; prices move with supply, events and season; shops have limited gold; shares in shops pay daily |
 | Law | Witnessed crime raises a bounty per hold; pay, serve time, persuade or fight |
 
@@ -64,8 +64,10 @@ Quest `m0`, *The Chapel Road* (`js/prologue.js`). Everything in it is paid off l
 | The inn register | Making a character | [Character creation as part of the story](https://pcgamer.com/every-bethesda-rpg-prologue-ranked-from-worst-to-best) |
 | The letter, Hobb | Using things, talking, a past that sets skills | [A reason to care before the danger](https://kotaku.com/fallout-3s-first-level-does-everything-right-1651415751) |
 | The road with an old woman | Walking, compass, first fight | A companion who talks while you walk |
-| Under the chapel | Sword, block, looting, wearing, locks, lever, sneaking, healing | [A tutorial that is also the escape](https://gamesradar.com/the-opening-hour-of-skyrim-is-still-the-best-thing-bethesda-has-ever-made) |
+| Under the chapel | Sword, block, looting, wearing, locks, lever, sneaking, healing; a burned page and a wand for magic and the belt; a painted sky where the first level is given and the first perk is chosen | [A tutorial that is also the escape](https://gamesradar.com/the-opening-hour-of-skyrim-is-still-the-best-thing-bethesda-has-ever-made) |
 | The way out | Nothing. It is the view | [Stepping into the open world](https://www.pcgamer.com/great-moments-in-pc-gaming-entering-the-open-world-in-oblivion) |
+
+What does not fit there (warnings on the ground, bows, potions, crafting tables, travel, towns, nights, bounties, companions, guilds, echoes) is taught once, the first time it matters, by `js/lessons.js`. In a fight only fighting lessons appear. All of them can be read again under Menu, Lessons.
 
 It can be skipped on the creation screen, because [nobody wants to sit through one twice](https://www.thegamer.com/i-hope-i-never-have-to-play-through-the-skyrim-opening-ever-again/).
 
@@ -73,7 +75,26 @@ It can be skipped on the creation screen, because [nobody wants to sit through o
 `js/gear.js`. Ten armour suits have their own silhouette, nine weapon metals their own shapes, and each enchantment its own colour, on the blade, the armour, the item picture, the sparks and the slash. The hero starts in a coat with a knife and no armour.
 
 ## Water
-Water mirrors the bank, the hero and the lamps, and at night the cracked moon lies in it. The prompt was *Unlit Night*, a text-character online RPG in development, whose developer [wrote that water looked false until it had reflections](https://x.com/Ansenjeo). Only search summaries of its pages could be read, not its pictures or code.
+Water mirrors the bank, the hero and the lamps, and at night the cracked moon lies in it. The prompt was *Unlit Night*, a text-character online RPG in development, whose developer [wrote that water looked false until it had reflections](https://x.com/Ansenjeo). Its store clips and screenshots were later studied frame by frame for technique; the designs, colours, story and code here are our own.
+
+## Borrowed techniques
+| Seen in *Unlit Night* | Here |
+|---|---|
+| Cloth that swings and settles | `js/cloth.js`: small sheets of verlet cloth for cloaks, robes, coats and tabards, on everybody near the hero |
+| Letters that turn with the surface | The direction of a surface is stored beside its material, and letters on bodies lean along it |
+| Letters of different sizes | Large on rock and stone, fine on soil and snow |
+| Long night shadows, foam at the bank, rings when wading | `js/engine.js` |
+| Dotted shapes that warn of a heavy blow | `Tele` in `js/combat.js` |
+| Camera about 37° down, no perspective, framed at the feet | `EL` and `AIM` in `js/engine.js` |
+
+## From rags to legend
+`mightOf` in `js/gear.js` reads armour, weapon, enchantments and level into six stages. Rags, patches and a hunch at the bottom; then a longer cloak, a fur collar, glowing blades at the shoulder, and a turning ring of runes at the top. Companions follow the same scale.
+
+## Mages
+`js/mage.js`. Wands are quick and leave a hand free; staves are slower and hit groups. Every third bolt is stronger, holding the attack gathers a great one, and block with attack shoves people back. Fire burns, frost pierces and slows, storm leaps on. There are 30 wands and staves in five materials and three elements, and three sets of robes, hats and gloves. A mage's focus stones circle them, one more for each stage of might. An empty mage still throws half-strength bolts.
+
+## Guilds and ranks
+`js/guilds.js`. Membership is not exclusive: all four guilds and one side of the war can be joined, and led, in one life. A chapter of a guild's story is worth three marks, a contract one; ranks two to four take 6, 10 and 14 marks, and the last is only given by the story. Each rank adds a lasting bonus, a gift and a stipend. Members greet you by title, guards recognise officers, and the cloak can carry any guild's colours. The Journal has a page for all of it.
 
 ## Staying light
 The world is 32-bit seeds, not files. Only nearby chunks exist; the ground is one small wrapping texture; one patch of grass follows the camera. If a machine falls under 40 frames a second the game lowers its drawing resolution and grass by itself.
@@ -83,13 +104,14 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 
 | Check | Result |
 |---|---|
-| `playquests.js <part> <parts> [seed]` | The 69 quests after the opening finish in three full runs (seed 3, half on 7 and half on 21, and seed 11), ending shown. The bot has a boosted hero and teleports: it proves quests can be finished, not that they are fun |
+| `playquests.js <part> <parts> [seed]` | The 69 quests after the opening finish in three full runs (seed 3, half on 7 and half on 21, and seed 11, repeated after the latest changes), ending shown. The bot has a boosted hero and teleports: it proves quests can be finished, not that they are fun |
 | `systems.js` | Menus (1,144 random clicks), 8 shop types, every city, village and building, 46 dungeons, crime, follower, horse, 48 days, saves: pass |
 | `opening.js [seed] [race]` | Letter to ruins on five worlds, including a save and load half way: pass |
 | `openfights.js [seed]` | A plain bot with only the gear the opening gives gets through its fights and the first quest in 14 of 15 runs |
-| `memory.js` | Peak about 467 MB for the whole browser, flat over 45 stops |
-| `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 2 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
+| `orders.js` | Five orders joined at once and each led, by contracts, with a save in between: pass. A plain bot with wands and staves wins 22 of 24 level-matched fights; both losses are to a wyrm at level 25, without potions |
+| `memory.js` | Peak about 470 MB for the whole browser |
+| `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 6 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
-| `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 1.9 times the demo's |
+| `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
 
 **Not tested:** a human playthrough, frame rate on a real graphics card, a real phone, Firefox and Safari. Playtime is an estimate from distances, word counts and fight lengths. It leaves out deaths, crafting, shopping and notice-board jobs.
