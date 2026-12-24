@@ -17,7 +17,7 @@ A solo open-world RPG in the spirit of Skyrim, in this repository's text-symbol 
 | Finding | Used as |
 |---|---|
 | [Skyrim's main story runs about 25–35 hours by some counts](https://www.gamepressure.com/theelderscrollsvskyrim/how-long-does-it-take-to-complete-skyrim/zfce1f) | Length target for all content, not for the main story alone |
-| [Generated "radiant" quests work as filler, not as the story](https://gamesbeat.com/bethesdas-nesmith-reflects-on-the-difficult-birth-of-skyrims-radiant-story-system/) | All 69 quests are hand written; only notice boards are generated |
+| [Generated "radiant" quests work as filler, not as the story](https://gamesbeat.com/bethesdas-nesmith-reflects-on-the-difficult-birth-of-skyrims-radiant-story-system/) | All 70 quests are hand written; only notice boards are generated |
 | [Skills rise by use and feed the character level](https://en.uesp.net/wiki/Skyrim:Leveling) | Same shape: 25 × (level + 3) to the next level |
 | [Armour is worth 0.12% a point, capped at 80%](https://en.UESP.net/wiki/Skyrim:Armor) | Same shape and cap |
 | [Shops restock every 48 hours](https://en.uesp.net/wiki/Skyrim:Merchants) | Same |
@@ -54,6 +54,27 @@ The demo's legs were clamped at the end of their reach, so knees snapped. Legs n
 | Planted-foot slide, running (demo) / jogging (now) | 0.095 m/s | 0.009 m/s |
 | Largest knee jump in one frame, running / jogging | 20.2° | 9.5° |
 
+Joints are springs, not set angles, so a stop, a turn or a hit carries through the body and settles. Standing feet stay planted and step when left behind. Measured before and after: largest joint jump on sitting down 67.8 → 5.6, foot slide while attacking 3.59 → 1.42, while stopping 0.46 → 0.23.
+
+## The opening
+Quest `m0`, *The Chapel Road* (`js/prologue.js`). Everything in it is paid off later: the letter (`x19`), the coat and the old woman (`d4`), the empty hook (`m9`).
+
+| Beat | Teaches | Borrowed idea |
+|---|---|---|
+| The inn register | Making a character | [Character creation as part of the story](https://pcgamer.com/every-bethesda-rpg-prologue-ranked-from-worst-to-best) |
+| The letter, Hobb | Using things, talking, a past that sets skills | [A reason to care before the danger](https://kotaku.com/fallout-3s-first-level-does-everything-right-1651415751) |
+| The road with an old woman | Walking, compass, first fight | A companion who talks while you walk |
+| Under the chapel | Sword, block, looting, wearing, locks, lever, sneaking, healing | [A tutorial that is also the escape](https://gamesradar.com/the-opening-hour-of-skyrim-is-still-the-best-thing-bethesda-has-ever-made) |
+| The way out | Nothing. It is the view | [Stepping into the open world](https://www.pcgamer.com/great-moments-in-pc-gaming-entering-the-open-world-in-oblivion) |
+
+It can be skipped on the creation screen, because [nobody wants to sit through one twice](https://www.thegamer.com/i-hope-i-never-have-to-play-through-the-skyrim-opening-ever-again/).
+
+## What you wear is what you see
+`js/gear.js`. Ten armour suits have their own silhouette, nine weapon metals their own shapes, and each enchantment its own colour, on the blade, the armour, the item picture, the sparks and the slash. The hero starts in a coat with a knife and no armour.
+
+## Water
+Water mirrors the bank, the hero and the lamps, and at night the cracked moon lies in it. The prompt was *Unlit Night*, a text-character online RPG in development, whose developer [wrote that water looked false until it had reflections](https://x.com/Ansenjeo). Only search summaries of its pages could be read, not its pictures or code.
+
 ## Staying light
 The world is 32-bit seeds, not files. Only nearby chunks exist; the ground is one small wrapping texture; one patch of grass follows the camera. If a machine falls under 40 frames a second the game lowers its drawing resolution and grass by itself.
 
@@ -62,9 +83,11 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 
 | Check | Result |
 |---|---|
-| `playquests.js <part> <parts> [seed]` | 69 of 69 quests finish in two full runs (seed 3, then half on seed 7 and half on 21), ending shown. The bot has a boosted hero and teleports: it proves quests can be finished, not that they are fun |
+| `playquests.js <part> <parts> [seed]` | The 69 quests after the opening finish in three full runs (seed 3, half on 7 and half on 21, and seed 11), ending shown. The bot has a boosted hero and teleports: it proves quests can be finished, not that they are fun |
 | `systems.js` | Menus (1,144 random clicks), 8 shop types, every city, village and building, 46 dungeons, crime, follower, horse, 48 days, saves: pass |
-| `memory.js` | Peak about 460 MB for the whole browser, flat over 45 stops |
+| `opening.js [seed] [race]` | Letter to ruins on five worlds, including a save and load half way: pass |
+| `openfights.js [seed]` | A plain bot with only the gear the opening gives gets through its fights and the first quest in 14 of 15 runs |
+| `memory.js` | Peak about 467 MB for the whole browser, flat over 45 stops |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; final boss 2 of 6; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 1.9 times the demo's |

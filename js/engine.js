@@ -123,13 +123,13 @@ const lampV = Array.from({ length: NL }, () => V(0, -999, 0)), lampC = Array.fro
 const CU = { env: { value: envRT.texture }, envD: { value: envRT.depthTexture }, her: { value: heroRT.texture }, herD: { value: heroRT.depthTexture },
   atlas: { value: atlas }, sets: { value: setTex }, view: { value: new THREE.Vector4() }, eg: { value: new THREE.Vector4() }, hg: { value: new THREE.Vector4() },
   lampS: { value: lampV.map(() => new THREE.Vector2()) }, lampC: { value: lampC }, res: { value: new THREE.Vector2() }, esz: { value: new THREE.Vector2(...ESZ) }, hsz: { value: new THREE.Vector2(...HSZ) },
-  footS: { value: new THREE.Vector2() }, hoff: { value: new THREE.Vector2() }, flash: { value: 0 }, time: { value: 0 }, slashI: { value: 0 }, slashS: { value: new THREE.Vector2() }, slashC: { value: V(.75, .85, 1) },
+  footS: { value: new THREE.Vector2() }, hoff: { value: new THREE.Vector2() }, moon: { value: 0 }, moonS: { value: new THREE.Vector2() }, flash: { value: 0 }, time: { value: 0 }, slashI: { value: 0 }, slashS: { value: new THREE.Vector2() }, slashC: { value: V(.75, .85, 1) },
   haze: { value: V(.11, .12, .19) }, hazeK: { value: 1 }, hurt: { value: 0 }, day: { value: 0 }, cloud: { value: 0 }, sunC: { value: V() }, sunD: { value: new THREE.Vector4(1, 0, 0, 0) }, grade: { value: V(1, 1, 1) } };
 const composite = new THREE.Scene();
 composite.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: CU, depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true, extensions: { fragDepth: true },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy,0.0,1.0); }`,
   fragmentShader: `
-  uniform sampler2D env, envD, her, herD, atlas, sets; uniform vec4 view, eg, hg; uniform vec2 lampS[${NL}], footS, hoff, res, esz, hsz; uniform vec3 lampC[${NL}], haze, slashC, grade; uniform float flash, time, slashI, hazeK, hurt, day, cloud; uniform vec3 sunC; uniform vec4 sunD; uniform vec2 slashS; varying vec2 vUv;
+  uniform sampler2D env, envD, her, herD, atlas, sets; uniform vec4 view, eg, hg; uniform vec2 lampS[${NL}], moonS, footS, hoff, res, esz, hsz; uniform vec3 lampC[${NL}], haze, slashC, grade; uniform float moon, flash, time, slashI, hazeK, hurt, day, cloud; uniform vec3 sunC; uniform vec4 sunD; uniform vec2 slashS; varying vec2 vUv;
   float hash(vec2 p){ p = mod(p, 1024.0); return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
   float vn(vec2 q){ vec2 i = floor(q), f = fract(q); f = f*f*(3.0-2.0*f); return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), f.x), mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), f.x), f.y); }
   float leafLight(vec2 q){ return vn(q*vec2(0.55,0.8))*0.40 + vn(q*vec2(1.5,2.4) + 17.0)*0.38 + vn(q*vec2(3.7,6.1) + 5.0)*0.22; }
@@ -190,6 +190,14 @@ composite.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
       col = mix(col, base*mix(0.74, 0.9, day), a2*0.92);
       col *= 1.0 - mix(0.6, 0.4, day)*drop;
       col = mix(col, base*mix(1.62, 1.45, day)*wet + 0.014, a1*(0.55 + 0.45*min(1.0,wet)));
+      // still water keeps a picture of what stands beside it: the bank and its trees, the hero, every lamp, and the broken moon
+      if(water){ float rip = sin(ei.y*1.9 + time*1.7)*0.9 + sin(ei.y*0.7 - time*1.1)*0.7; vec2 m = vec2(ei.x + floor(rip + 0.5), 0.0); float ink = 0.45 + 0.55*a1; vec3 im = vec3(0.0); float k = 0.0;
+        for(int i=1;i<16;i++){ vec4 s = texture2D(env, (vec2(m.x, ei.y + float(i)) - eg.xy + 0.5)/esz); float sid = floor(s.a*32.0 + 0.5); if(sid > 0.5 && sid != ${IDS.water}.0){ float up = float(i); vec4 r = texture2D(env, (vec2(m.x, ei.y + up*2.0) - eg.xy + 0.5)/esz); if(floor(r.a*32.0 + 0.5) != ${IDS.water}.0){ im = r.rgb; k = 1.0 - up/16.0; } break; } }
+        vec2 hq = vec2(p.x + rip*0.05, 2.0*footS.y - p.y - 0.12); if(p.y < footS.y && footS.y - p.y < 2.2){ vec4 h = texture2D(her, (floor((hq - hoff)/hc) - hg.xy + 0.5)/hsz); if(h.a > 0.01){ im = h.rgb*1.2; k = 0.9; } }
+        col = mix(col, im*vec3(0.7,0.82,1.0)*ink*mix(2.6, 1.5, day), k*0.8);
+        for(int i=0;i<${NL};i++){ vec2 l = lampS[i] - vec2((ei.x + rip*0.8 + 0.5)*ec.x, p.y); if(l.y > 0.0 && l.y < 6.0) col += lampC[i]*ink*0.5*exp(-l.x*l.x*9.0)*exp(-l.y*0.55); }
+        if(moon > 0.01){ vec2 q = ((ei + 0.5)*ec - moonS)*vec2(1.0,1.5); q.x += rip*(0.05 + 0.05*max(0.0, -q.y)); float R = length(q), cr = abs(q.x + 0.16*sin(q.y*5.0) + 0.1*q.y), disc = (1.0 - smoothstep(1.15, 1.3, R))*smoothstep(0.03, 0.12, cr), tail = exp(-q.x*q.x*1.6)*smoothstep(-5.5, -1.0, q.y)*step(q.y, 0.0)*step(0.45, hash(vec2(floor(ei.x/3.0), ei.y) + floor(time*1.6)));
+          col += vec3(0.78,0.84,1.0)*moon*ink*(disc*0.85 + tail*0.30 + 0.10*exp(-R*0.5)); } }
       // outlines: where one thing stands in front of another its rim is drawn with a stroke that follows the edge, and what lies behind falls into shade
       if(id > 0.5 && !water && id != ${IDS.leaf}.0 && id != ${IDS.flower}.0){ vec2 st = 1.0/esz; float k = 189.0;
         float l = (texture2D(envD, eu - vec2(st.x, 0.0)).x - ed)*k, r = (texture2D(envD, eu + vec2(st.x, 0.0)).x - ed)*k, dn = (texture2D(envD, eu - vec2(0.0, st.y)).x - ed)*k, up = (texture2D(envD, eu + vec2(0.0, st.y)).x - ed)*k;

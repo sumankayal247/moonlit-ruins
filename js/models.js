@@ -2,44 +2,29 @@
 // Every body in the game: one jointed humanoid (knight, villager, skeleton, giant...), four-legged beasts, spiders, wisps and wyrms.
 const LEG = 0.41;
 const ARMOUR_LOOK = { // kind, main, second, trim
-  rags: ['cloth', 0x6a5a4a, 0x4a3e34, 0x3a3028], cloth: ['cloth', 0x5a6a8a, 0x3e4660, 0xa89060], robe: ['robe', 0x3a3a6a, 0x2a2a4a, 0xc8a050], hide: ['fur', 0x7a5c40, 0x54402e, 0x3a2c22], leather: ['leather', 0x6e4c34, 0x4a3426, 0xa08050], scaled: ['scale', 0x5a7060, 0x3a4a40, 0xb09858],
+  coat: ['cloth', 0x6a4a34, 0x3e3a48, 0xc8b088], rags: ['cloth', 0x6a5a4a, 0x4a3e34, 0x3a3028], cloth: ['cloth', 0x5a6a8a, 0x3e4660, 0xa89060], robe: ['robe', 0x3a3a6a, 0x2a2a4a, 0xc8a050], hide: ['fur', 0x7a5c40, 0x54402e, 0x3a2c22], leather: ['leather', 0x6e4c34, 0x4a3426, 0xa08050], scaled: ['scale', 0x5a7060, 0x3a4a40, 0xb09858],
   glassweave: ['glass', 0x4a9a80, 0x2f6a5c, 0xd0f0e0], wyrmscale: ['scale', 0x7a3040, 0x4a2030, 0xe0a060], iron: ['steel', 0x80808e, 0x565662, 0xa08a50], steel: ['steel', 0x8e93a8, 0x5f6378, 0xc8a050], ashplate: ['steel', 0x5a4a50, 0x3a3036, 0xe07038], moonsteel: ['steel', 0xa8b8e8, 0x6a78b0, 0xe8f0ff], wyrmplate: ['bone', 0xc8b898, 0x8a7a64, 0xa02838],
   guard: ['steel', 0x767c92, 0x4c5268, 0x3a62a0], choir: ['robe', 0x241a30, 0x160f20, 0x9a3ad0], pale: ['cloth', 0x3a1420, 0x1e0c14, 0xd8d0d8], keeper: ['leather', 0x3a4450, 0x262e38, 0xffb050], bone: ['bone', 0xc8c0a8, 0x9a927c, 0x5a5448], wight: ['steel', 0x4a565a, 0x343e44, 0x7fd8e0], stone: ['stone', 0x7a7890, 0x565470, 0x60d0ff], flame: ['ember', 0xe06020, 0xa03010, 0xffe080], frost: ['ice', 0x80b0e0, 0x4a78b0, 0xe0f4ff], troll: ['fur', 0x6a7462, 0x4a5246, 0x3a3e34], giant: ['fur', 0x8a7460, 0x5a4a3c, 0xc8b898], goblin: ['leather', 0x5a4a2a, 0x3e341e, 0xb09040], shade: ['cloth', 0x2a3a5a, 0x1a2440, 0x90c0ff], moonborn: ['robe', 0x8090c8, 0x5a68a0, 0xffffff] };
+for (const k in ARMOUR_LOOK) ARMOUR_LOOK[k][4] = k;
 const TIER_LOOK = { iron: ['blade', 0x9a98a0, 0], steel: ['blade', 0xe0e8ff, .15], silver: ['blade', 0xf4f8ff, .3], ashen: ['blade', 0xc07858, .2], moonsteel: ['blade', 0x90b0ff, .5], emberglass: ['glass', 0xff8840, .7], wyrmbone: ['bone', 0xe8d8b0, .15], ghost: ['blade', 0x70c0ff, .8], wood: ['bark', 0x9a7850, 0], relic: ['blade', 0xffe0a0, .6] };
-
-function weaponGeo(type, tier) {
-  const [set, col, em] = TIER_LOOK[tier] || TIER_LOOK.iron, g = new Geo(), GR = 0x4a3e4c, GO = 0xc8a050;
-  if (type === 'bow') { for (let i = -5; i < 5; i++) { const a = i / 5, b = (i + 1) / 5, y = (a + b) / 2 * .62, z = .2 * (1 - ((a + b) / 2) ** 2) * 1.0; g.box(.035, .15, .035, tier === 'iron' ? 'bark' : set, tier === 'iron' ? 0x9a7850 : col, 0, y, z, 0, -(a + b) * .32, 0, em); } g.box(.008, 1.2, .008, 'cloth', 0xd8d8d8, 0, 0, .01); return g; }
-  if (type === 'staff') { g.cyl(.022, .028, 1.5, 'bark', 0x7a5a48, 0, .3, 0); g.ball(.075, 'glass', col, 0, 1.1, 0, 1, 1.2, 1, 1); g.ring(.09, 'skin', GO, 0, 1.04, 0); return g; }
-  g.cyl(.022, .022, .22, 'leather', GR, 0, -.05, 0).ball(.035, 'skin', GO, 0, -.17, 0);
-  const guard = w => { g.box(w, .035, .05, 'skin', GO, 0, .07, 0); g.ball(.027, 'skin', GO, -w / 2, .07, 0).ball(.027, 'skin', GO, w / 2, .07, 0); };
-  if (type === 'dagger') { guard(.15); g.cyl(.01, .045, .42, set, col, 0, .29, 0, 0, 0, 0, em, 6, .5); }
-  else if (type === 'sword') { guard(.25); g.cyl(.018, .062, 1.0, set, col, 0, .58, 0, 0, 0, 0, em, 6, .5); }
-  else if (type === 'greatsword') { guard(.34); g.cyl(.025, .085, 1.42, set, col, 0, .8, 0, 0, 0, 0, em, 6, .5); }
-  else if (type === 'axe') { g.cyl(.022, .026, .8, 'bark', 0x7a5a48, 0, .4, 0); g.cyl(.17, .06, .22, set, col, .13, .7, 0, 0, 0, -Math.PI / 2, em, 6, .2); }
-  else if (type === 'battleaxe') { g.cyl(.026, .03, 1.3, 'bark', 0x7a5a48, 0, .6, 0); for (const s of [-1, 1]) g.cyl(.26, .08, .28, set, col, s * .17, 1.08, 0, 0, 0, -s * Math.PI / 2, em, 6, .16); }
-  else if (type === 'mace') { g.cyl(.024, .026, .75, 'bark', 0x5a4a48, 0, .36, 0); g.ball(.1, set, col, 0, .78, 0, 1, 1.15, 1, em); for (let i = 0; i < 6; i++) { const a = i * 1.047; g.box(.05, .16, .05, set, col, Math.cos(a) * .1, .78, Math.sin(a) * .1, a, 0, 0, em); } }
-  else if (type === 'club') { g.cyl(.14, .06, 1.2, 'bark', 0x7a5a48, 0, .6, 0); g.box(.05, .05, .3, 'bone', 0xd0c8b0, .05, 1, 0); }
-  return g;
-}
-const shieldGeo = tier => { const [k, a, b, t] = ARMOUR_LOOK[tier] || ARMOUR_LOOK.iron, g = new Geo(); g.cyl(.27, .27, .04, k, a, 0, 0, 0, 0, 0, Math.PI / 2, 0, 14).cyl(.19, .19, .055, k, b, 0, 0, 0, 0, 0, Math.PI / 2, 0, 12); g.ball(.07, 'skin', t, .03, 0, 0); for (let i = 0; i < 8; i++) { const an = i * .785; g.ball(.022, 'skin', t, .025, Math.cos(an) * .235, Math.sin(an) * .235); } return g; };
 
 function buildHumanoid(k) {
   const root = node(null), body = node(root), mat = charMat(); mat.userData.own = true;
   const put = (p, g) => { if (!g.count) return null; const m = g.mesh(1, mat); p.add(m); return m; };
-  const S = k.skin || 0xd8a888, sset = k.skinSet || 'skin', bone = k.bone, thin = bone ? .55 : 1, bulk = k.bulk || 1, em = k.em || 0;
-  const A = s => { const a = (k.armour || {})[s]; return a ? { k: a[0], a: a[1], b: a[2], t: a[3], plate: a[0] === 'steel' || a[0] === 'bone' || a[0] === 'stone' || a[0] === 'ice' } : null; };
+  const S = k.skin || 0xd8a888, sset = k.skinSet || 'skin', bone = k.bone, thin = bone ? .55 : 1, bulk = k.bulk || 1, em = k.em || 0, fx = k.fx || {};
+  const A = s => { const a = (k.armour || {})[s]; return a ? { k: a[0], a: a[1], b: a[2], t: a[3], st: a[4], plate: a[0] === 'steel' || a[0] === 'bone' || a[0] === 'stone' || a[0] === 'ice' } : null; };
   const ch = A('chest'), hd = A('head'), ha = A('hands'), fe = A('feet'), under = ch ? { k: ch.k === 'robe' ? 'cloth' : ch.k, a: ch.b } : { k: sset, a: S };
   const hips = node(body, 0, .8, 0), legs = [-1, 1].map(s => {
     const hip = node(hips, s * .11 * bulk, 0, 0), knee = node(hip, 0, -LEG, 0), foot = node(knee, 0, -LEG, 0); let g = new Geo();
     const lg = fe || under; g.cyl(.093 * thin * bulk, .072 * thin * bulk, LEG - .04, under.k, under.a, 0, -LEG / 2, 0, 0, 0, 0, em); if (fe && fe.plate) g.ring(.083 * bulk, 'skin', fe.t, 0, -.3, 0); put(hip, g);
-    g = new Geo(); if (fe) { g.ball(.078 * bulk, fe.k, fe.a, 0, 0, .025, 1, 1, 1, em); if (fe.plate) g.ball(.035, 'skin', fe.t, 0, 0, .095); } g.cyl(.082 * thin * bulk, .052 * thin * bulk, LEG - .09, lg.k, fe ? fe.a : under.a, 0, -LEG / 2 - .01, 0, 0, 0, 0, em); if (fe && fe.plate) g.box(.016, LEG - .12, .016, 'skin', fe.t, 0, -LEG / 2, .078); put(knee, g);
+    g = new Geo(); if (fe) { g.ball(.078 * bulk, fe.k, fe.a, 0, 0, .025, 1, 1, 1, em); if (fe.plate) g.ball(.035, 'skin', fe.t, 0, 0, .095); } g.cyl(.082 * thin * bulk, .052 * thin * bulk, LEG - .09, lg.k, fe ? fe.a : under.a, 0, -LEG / 2 - .01, 0, 0, 0, 0, em); if (fe && fe.plate) g.box(.016, LEG - .12, .016, 'skin', fe.t, 0, -LEG / 2, .078); if (fe) GEAR.cuff(g, fe, bulk, fx.feet, -.05, .085 * bulk); put(knee, g);
     g = new Geo(); const fc = fe ? fe.b : bone ? S : 0x3a2e28; g.box(.12 * thin * bulk, .075, .17, fe ? fe.k : 'leather', fc, 0, -.028, .045, 0, 0, 0, em).box(.09 * thin * bulk, .055, .1, fe ? fe.k : 'leather', fe ? fe.a : fc, 0, -.038, .165, 0, 0, 0, em); if (fe) g.ring(.062, 'skin', fe.t, 0, .045, 0); put(foot, g);
     return { hip, knee, foot, s }; });
   let g = new Geo(); const b2 = bulk;
   if (ch && ch.k === 'robe') { g.cyl(.18, .33, .72, 'cloth', ch.a, 0, -.32, 0, 0, 0, 0, em, 12, .9); g.box(.09, .7, .02, 'skin', ch.t, 0, -.3, .25, 0, .18); g.ring(.31, 'skin', ch.t, 0, -.64, 0, .95); }
-  else if (ch) { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .52; g.box(.2 * b2, .2, .025, ch.k, i % 2 ? ch.b : ch.a, Math.sin(a) * .21 * b2, -.08, Math.cos(a) * .2 * b2, a, .3, 0, em); } if (ch.plate) g.box(.16, .4, .02, 'cape', k.tabard || 0xb8182c, 0, -.19, .24, 0, .1); }
+  else if (ch) { for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + .52; g.box(.2 * b2, .2, .025, ch.k, i % 2 ? ch.b : ch.a, Math.sin(a) * .21 * b2, -.08, Math.cos(a) * .2 * b2, a, .3, 0, em); } if (ch.plate) g.box(.16, .4, .02, 'cape', k.tabard || GEAR.tabard[ch.st] || 0xb8182c, 0, -.19, .24, 0, .1); }
   else g.box(.3 * b2 * thin, .16, .2, bone ? 'bone' : 'cloth', bone ? S : 0x4a3e34, 0, -.02, 0, 0, 0, 0, em);
+  if (ch) GEAR.skirt(g, ch, b2);
   g.cyl(.185 * b2, .205 * b2, .09, 'leather', 0x4a3e4c, 0, .03, 0, 0, 0, 0, 0, 12, .82).box(.09, .08, .03, 'skin', ch ? ch.t : 0x8a7a50, 0, .03, .175 * b2); put(hips, g);
   const torso = node(hips); g = new Geo();
   if (bone) { g.box(.05, .5, .05, 'bone', S, 0, .3, -.03, 0, 0, 0, em); for (let i = 0; i < 5; i++) g.ring(.15 - Math.abs(i - 2) * .012, 'bone', S, 0, .24 + i * .075, 0, .75, em); g.box(.44, .05, .06, 'bone', S, 0, .57, 0, 0, 0, 0, em); }
@@ -50,28 +35,30 @@ function buildHumanoid(k) {
     if (ch) { g.box(.018, .26, .02, 'skin', c.t, 0, .4, .162 * b2).ring(.172 * b2, 'skin', c.t, 0, .26, 0, .8); if (c.plate) g.box(.07, .07, .02, 'skin', c.t, 0, .43, .163 * b2, 0, 0, .785, c.k === 'stone' ? 1 : 0); }
     g.cyl(.09 * b2, .15 * b2, .1, c.k, c.b, 0, .57, 0, 0, 0, 0, em, 12, .85);
     for (const s of [-1, 1]) { const pl = ch && (ch.plate || ch.k === 'fur' || ch.k === 'scale') ? 1 : .72; g.ball(.125 * pl * b2, c.k, c.a, s * .255 * b2, .53, 0, 1.1, .8, 1.05, em); if (pl === 1) { g.ring(.122 * b2, 'skin', c.t, s * .258 * b2, .505, 0).ball(.11 * b2, c.k, c.b, s * .29 * b2, .46, 0, 1.05, .6, 1).ball(.095 * b2, c.k, c.a, s * .315 * b2, .41, 0, 1, .55, .95); } if (k.cape) g.ball(.03, 'skin', c.t, s * .15, .54, -.13); }
-  } put(torso, g);
+  } if (!bone) GEAR.chest(g, ch || { st: '' }, b2, fx, k); put(torso, g);
   const head = node(torso, 0, .73, 0); g = new Geo(); const eye = k.eye || 0;
-  if (hd && hd.k !== 'robe' && hd.k !== 'cloth') { // closed helm with a slit and plume, as the first knight wore
+  if (hd && hd.k !== 'robe' && hd.k !== 'cloth' && !GEAR.open(hd.st)) { // closed helm with a slit and plume, as the first knight wore
     g.cyl(.075, .09, .09, 'leather', 0x4a3e4c, 0, -.09, 0).ball(.122, hd.k, hd.a, 0, .015, 0, 1, 1.12, 1.08, em, 1).cyl(.128, .105, .12, hd.k, hd.b, 0, -.035, .008, 0, 0, 0, em, 12);
     g.box(.19, .022, .04, eye ? 'glass' : 'leather', eye || 0x0c0c14, 0, .012, .125, 0, 0, 0, eye ? 1.4 : 0).box(.022, .09, .04, 'leather', 0x0c0c14, 0, -.045, .128); for (let i = -2; i <= 2; i++) if (i) g.box(.012, .03, .03, 'leather', 0x0c0c14, i * .03, -.06, .12);
     g.ring(.128, 'skin', hd.t, 0, .04, .006).box(.02, .2, .024, 'skin', hd.t, 0, .08, .123);
+    GEAR.helm(g, hd); if (fx.head) GEAR.brow(g, fx.head, .142);
     if (k.plume) for (let i = 0; i < 9; i++) { const a = i / 8; g.ball(.05 - a * .018, 'cape', k.plume, 0, .17 + Math.sin(a * 2.6) * .055 - a * .09, .06 - a * .28, .55, 1, 1); }
     if (k.horns) for (const s of [-1, 1]) g.cyl(.005, .035, .22, 'bone', 0xd0c8b0, s * .16, .12, 0, 0, 0, -s * .7);
   } else {
     g.cyl(.06, .075, .1, sset, S, 0, -.1, 0, 0, 0, 0, em).ball(.112, sset, S, 0, .01, 0, .92, 1.14, 1, em, 1).ball(.075, sset, S, 0, -.055, .04, .95, .8, .9, em).box(.026, .05, .04, sset, S, 0, .0, .115, 0, 0, 0, em);
     for (const s of [-1, 1]) { g.box(.032, .018, .02, eye ? 'glass' : 'leather', eye || (bone ? 0x050508 : 0x1a1a22), s * .042, .025, .1, 0, 0, 0, eye ? 1.6 : 0); if (k.ears) g.cyl(.004, .03, .12, sset, S, s * .125, .05, -.01, 0, 0, -s * .9); if (k.tusks) g.cyl(.003, .014, .07, 'bone', 0xe8e0c8, s * .04, -.055, .115); }
-    if (hd) { g.ball(.15, 'cloth', hd.a, 0, .03, -.025, 1, 1.12, 1.05, 0, 1).cyl(.12, .2, .16, 'cloth', hd.b, 0, -.13, -.02); g.ball(.1, sset, S, 0, .0, .06, .9, 1, .8, em); for (const s of [-1, 1]) g.box(.03, .018, .02, eye ? 'glass' : 'leather', eye || 0x1a1a22, s * .04, .02, .135, 0, 0, 0, eye ? 1.6 : 0); }
+    if (hd && GEAR.open(hd.st)) { if (k.hair && !bone && k.hairStyle === 1) g.box(.2, .26, .07, 'hair', k.hair, 0, -.1, -.1); if (k.beard) g.ball(.085, 'hair', k.beard, 0, -.1, .055, .95, 1.1, .7); GEAR.cap(g, hd); }
+    else if (hd) { g.ball(.15, 'cloth', hd.a, 0, .03, -.025, 1, 1.12, 1.05, 0, 1).cyl(.12, .2, .16, 'cloth', hd.b, 0, -.13, -.02); g.ball(.1, sset, S, 0, .0, .06, .9, 1, .8, em); for (const s of [-1, 1]) g.box(.03, .018, .02, eye ? 'glass' : 'leather', eye || 0x1a1a22, s * .04, .02, .135, 0, 0, 0, eye ? 1.6 : 0); }
     else if (k.hair && !bone) { const h = k.hair, st = k.hairStyle || 0; g.ball(.125, 'hair', h, 0, .05, -.025, .98, 1, 1.02, em, 1); if (st === 1) g.box(.2, .26, .07, 'hair', h, 0, -.1, -.1); if (st === 2) g.ball(.06, 'hair', h, 0, .13, -.12); if (st === 3) for (let i = 0; i < 6; i++) g.box(.03, .09, .06, 'hair', h, 0, .16 - i * .018, .06 - i * .04); if (k.beard) g.ball(.085, 'hair', k.beard, 0, -.1, .055, .95, 1.1 + (k.beardL || 0), .7); }
-    if (k.crownC) { g.ring(.125, 'skin', k.crownC, 0, .1, 0, 1, .4); for (let i = 0; i < 7; i++) { const a = i * .897; g.box(.025, .07, .02, 'skin', k.crownC, Math.sin(a) * .125, .14, Math.cos(a) * .125, a, 0, 0, .4); } }
+    if (hd && fx.head) GEAR.brow(g, fx.head, .15); if (k.crownC) { g.ring(.125, 'skin', k.crownC, 0, .1, 0, 1, .4); for (let i = 0; i < 7; i++) { const a = i * .897; g.box(.025, .07, .02, 'skin', k.crownC, Math.sin(a) * .125, .14, Math.cos(a) * .125, a, 0, 0, .4); } }
     if (k.horns) for (const s of [-1, 1]) g.cyl(.005, .03, .2, 'bone', 0x5a5048, s * .1, .16, -.02, 0, -.4, -s * .5);
   } put(head, g);
   const arms = [-1, 1].map(s => { const sh = node(torso, s * .285 * b2, .46, 0), el = node(sh, 0, -.31, 0); g = new Geo(); g.cyl(.072 * thin * b2, .056 * thin * b2, .27, ch ? (ch.k === 'robe' ? 'cloth' : 'leather') : sset, ch ? ch.b : S, 0, -.15, 0, 0, 0, 0, em); if (ch && ch.plate) g.cyl(.08 * b2, .072 * b2, .09, ch.k, ch.a, 0, -.11, 0).ring(.068 * b2, 'skin', ch.t, 0, -.19, 0); put(sh, g);
-    g = new Geo(); if (ha) g.ball(.064 * b2, ha.k, ha.a, 0, 0, -.012).cyl(.055 * b2, .072 * b2, .2, ha.k, ha.a, 0, -.14, 0).ring(.071 * b2, 'skin', ha.t, 0, -.235, 0).ball(.055 * b2, ha.k, ha.b, 0, -.305, 0, 1, 1.15, 1.1); else { const sl = ch && ch.k === 'robe'; g.cyl((sl ? .07 : .05) * thin * b2, (sl ? .1 : .042) * thin * b2, .25, sl ? 'cloth' : sset, sl ? ch.a : S, 0, -.13, 0, 0, 0, 0, em).ball(.05 * thin * b2, sset, S, 0, -.3, 0, 1, 1.15, 1.1, em); } put(el, g); return { sh, el }; });
+    g = new Geo(); if (ha) g.ball(.064 * b2, ha.k, ha.a, 0, 0, -.012).cyl(.055 * b2, .072 * b2, .2, ha.k, ha.a, 0, -.14, 0).ring(.071 * b2, 'skin', ha.t, 0, -.235, 0).ball(.055 * b2, ha.k, ha.b, 0, -.305, 0, 1, 1.15, 1.1); else { const sl = ch && ch.k === 'robe'; g.cyl((sl ? .07 : .05) * thin * b2, (sl ? .1 : .042) * thin * b2, .25, sl ? 'cloth' : sset, sl ? ch.a : S, 0, -.13, 0, 0, 0, 0, em).ball(.05 * thin * b2, sset, S, 0, -.3, 0, 1, 1.15, 1.1, em); } if (ha) GEAR.cuff(g, ha, b2, fx.hands, -.1, .072 * b2); if (k.ring && s < 0) g.ball(.018, 'rune', fx.ring || 0xffe0a0, 0, -.33, .06, 1, 1, 1, 1.6); put(el, g); return { sh, el }; });
   const m = { root, body, hips, torso, head, legs, arms, mat, tint: mat.userData.tint.value, h: 1.75 * (k.scale || 1), weapon: null, shield: null, look: k, kind: 'hum' };
-  m.setWeapon = (type, tier) => { if (m.weapon) { m.weapon.geometry.dispose(); m.weapon.parent.remove(m.weapon); m.weapon = null; } if (m.sheath) { m.sheath.geometry.dispose(); m.sheath.parent.remove(m.sheath); m.sheath = null; } m.wtype = type; if (!type) return;
-    m.weapon = put(arms[type === 'bow' ? 1 : 0].el, weaponGeo(type, tier)); m.weapon.position.set(0, -.31, 0); m.sheath = put(['sword', 'dagger', 'axe', 'mace'].includes(type) ? hips : torso, weaponGeo(type, tier)); if (m.sheath.parent === hips) { m.sheath.position.set(.25, .06, -.08); m.sheath.rotation.set(-2.5, 0, -.22); } else { m.sheath.position.set(.2, .6, -.24); m.sheath.rotation.set(0, 0, type === 'bow' ? .5 : 2.6); } };
-  m.setShield = tier => { if (m.shield) { m.shield.geometry.dispose(); m.shield.parent.remove(m.shield); m.shield = null; } if (tier) { m.shield = put(arms[1].el, shieldGeo(tier)); m.shield.position.set(.1, -.2, 0); } };
+  m.setWeapon = (type, tier) => { if (m.weapon) { m.weapon.geometry.dispose(); m.weapon.parent.remove(m.weapon); m.weapon = null; } if (m.sheath) { m.sheath.geometry.dispose(); m.sheath.parent.remove(m.sheath); m.sheath = null; } m.wtype = type; if (!type) return; const wg = () => weaponGeo(type, tier, k.wfx, k.wq);
+    m.weapon = put(arms[type === 'bow' ? 1 : 0].el, wg()); m.weapon.position.set(0, -.31, 0); m.sheath = put(['sword', 'dagger', 'axe', 'mace'].includes(type) ? hips : torso, wg()); if (m.sheath.parent === hips) { m.sheath.position.set(.25, .06, -.08); m.sheath.rotation.set(-2.5, 0, -.22); } else { m.sheath.position.set(.2, .6, -.24); m.sheath.rotation.set(0, 0, type === 'bow' ? .5 : 2.6); } };
+  m.setShield = tier => { if (m.shield) { m.shield.geometry.dispose(); m.shield.parent.remove(m.shield); m.shield = null; } if (tier) { m.shield = put(arms[1].el, shieldGeo(tier, fx.shield)); m.shield.position.set(.1, -.2, 0); } };
   if (k.weapon) m.setWeapon(k.weapon, k.tier || 'iron'); if (k.shield) m.setShield(k.shield);
   if (k.cape && !k.cloth) { g = new Geo(); for (let j = 0; j < 5; j++) g.box(.42 + j * .07, .22, .02, 'cape', shadeC(k.cape, 1 - j * .06), 0, -.1 - j * .2, -j * .035, 0, .12); m.capeN = node(torso, 0, .56, -.18); put(m.capeN, g); }
   root.scale.setScalar(k.scale || 1); return m;
