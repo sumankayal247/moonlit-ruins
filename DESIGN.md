@@ -138,6 +138,11 @@ The open country has large shapes of its own (`WILDMARK`: a drowned stump, stone
 ## Options
 `js/options.js`. Any key can be moved, a gamepad presses the same keys, text size, high contrast, sounds in writing, hints off, "I am stuck", and a notice with a save button if something breaks. Hints sit under the quest line, and most wait until a fight is over.
 
+## The endless tower
+Olm's Folly (`js/folly.js`) stands near the first capital and has no top. A floor is one open platform made from the climb's seed: seven shapes, five skins that change every ten floors, eleven kinds of company. The level is `2 + 1.35 x floor`, whoever you are, so a record means the same for everybody. From floor 3 a floor can have something wrong with it (`FOLLY_ODDS`). After each floor you keep one of three boons until you come down (`BOONS`; after a guardian, the rule-changing `GREAT`). Every fifth floor has a guardian and a landing.
+
+You come down by the bell on a landing with all your marks, or by falling, on purpose or not, with half. Falling loses nothing else. Marks buy things from the ledger at the door, three relics among them. The climb is saved at the start of every floor. A boon is numbers added in `calc()`; those that start with `f` are rules, checked where a blow, parry, dodge or death happens.
+
 ## The last fight
 Vharos has three parts, at two thirds and one third of his health: shades, falling stars, a ring to roll through, a pull to run from. Between parts the lantern gives some health back. Bosses and elites cannot be staggered twice in a row. `tools/combat.js last` plays it.
 
@@ -163,6 +168,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `memory.js` | Whole browser, alone: about 390 MB in quiet play; peaks of 507 MB at 1280×720 and 536 MB at 1920×1080; highest seen in any run 567 MB (an empty browser is 215 MB). Flat over 350 area changes |
 | `combat.js [bosses]` | A plain bot wins most level-matched fights; the three-part final boss, with perks: 4 of 6 at level 34, 2 of 6 at level 40, and 0 of 6 for a bot without perks; two Eclipse knights plus a high cantor at once, 0 of 6 |
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
+| `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
 
 **Not tested:** a human playthrough, frame rate on a real graphics card, a real phone, Firefox and Safari. Playtime is an estimate from distances, word counts and fight lengths. It leaves out deaths, crafting, shopping and notice-board jobs.
