@@ -142,3 +142,4 @@ body:has(#win.on) :is(#hud,#banner,#hint,#boss,#prompt,#nums,#touch){visibility:
 @media (prefers-reduced-motion:reduce){#banner,#hint,.t,#win.on{transition:none;animation:none}}
 
 @media (max-width:620px){.mob #comp{display:none}}
+.acts{display:flex;gap:4px;justify-content:center;padding:0 8px 8px}.acts .b{min-height:30px;padding:2px 9px;font-size:14px}
