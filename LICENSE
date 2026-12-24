@@ -1,0 +1,37 @@
+Moonlit Ruins
+Copyright (c) 2026 Suman Kayal. All rights reserved.
+
+This is not open-source software. The source is visible, but no licence to
+use it is given beyond what is written here.
+
+You may:
+  - play the game, free of charge, in your browser at
+    https://sumankayal247.github.io/moonlit-ruins/
+  - share links to that page, and share screenshots, videos and streams of
+    yourself playing.
+
+Without written permission from the copyright holder you may not:
+  - copy, download, clone or mirror the game or its source, except for the
+    temporary copies a browser makes in order to play it at the address above
+  - host, publish, sell, sublicense or redistribute the game or any part of it
+  - modify it, translate it, or make other works from it
+  - reuse its code, story, text, names, art, sound or music in another project
+  - present it, or any part of it, as your own work.
+
+Because this repository is public on GitHub, GitHub's Terms of Service let
+other GitHub users view it and fork it within GitHub. Nothing beyond those
+rights is granted, and a fork gives no right to use, publish or host the game.
+
+To ask for permission, open an issue at
+https://github.com/sumankayal247/moonlit-ruins/issues
+
+Parts made by others are not covered by the terms above and stay under their
+own licences:
+  - three.min.js: three.js, Copyright 2010-2023 Three.js Authors, MIT License
+    (see LICENSE-three.txt)
+  - fonts/: Alegreya, Alegreya Sans and Grenze Gotisch, SIL Open Font License
+    1.1 (see the OFL files in that folder)
+
+THE GAME IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+TO THE EXTENT THE LAW ALLOWS, THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM
+OR DAMAGE ARISING FROM IT OR ITS USE.
