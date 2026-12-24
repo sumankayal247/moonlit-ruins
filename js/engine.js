@@ -38,7 +38,7 @@ const CUT = { uGrid: { value: noGrid }, uGs: { value: new THREE.Vector2(1, 1) },
 const UPW = V(0, 1, 0), ALONG = V(0, 0, 1);
 const patchId = (m, attr) => { const lam = attr === 'lam'; m.onBeforeCompile = s => {
   Object.assign(s.uniforms, { uTint: m.userData.tint }, lam ? CUT : { uAx: { value: m.userData.ax || UPW } });
-  s.vertexShader = (lam ? '' : 'uniform vec3 uAx; varying vec3 vAx;\n') + 'attribute vec2 aD; flat varying float vId; varying float vEm; varying vec3 vWp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vId = aD.x; vEm = aD.y/100.0; vWp = (modelMatrix*vec4(position,1.0)).xyz; vWn = mat3(modelMatrix)*normal;' + (lam ? '' : ' vAx = normalize(normalMatrix*uAx);'));
+  s.vertexShader = (lam ? '' : 'uniform vec3 uAx; varying vec3 vAx;\n#ifdef USE_SKINNING\nattribute vec3 aAx;\n#endif\n') + 'attribute vec2 aD; flat varying float vId; varying float vEm; varying vec3 vWp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vId = aD.x; vEm = aD.y/100.0; vWp = (modelMatrix*vec4(position,1.0)).xyz; vWn = mat3(modelMatrix)*normal;' + (lam ? '' : '\n#ifdef USE_SKINNING\n vAx = normalize(normalMatrix*(skinMatrix*vec4(aAx, 0.0)).xyz);\n#else\n vAx = normalize(normalMatrix*uAx);\n#endif\n'));
   s.fragmentShader = (lam ? '' : 'varying vec3 vAx;\n') + 'uniform vec4 uTint; flat varying float vId; varying float vEm; varying vec3 vWp, vWn;\n' + (lam ? `uniform sampler2D uGrid; uniform vec2 uGs, uAway; uniform float uCut, uHole; uniform vec3 uHero, uBk, uRt, uUp;
   float fl(vec2 c){ return step(0.5, texture2D(uGrid, (floor(c) + 0.5)/uGs).r); }\n` : '') + s.fragmentShader
     .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (lam ? `
@@ -108,7 +108,7 @@ class Geo {
   mesh(layer = 0, m = MAT) { const o = new THREE.Mesh(this.build(), m); o.castShadow = o.receiveShadow = true; o.layers.set(layer); return o; }
 }
 const node = (parent, x = 0, y = 0, z = 0) => { const o = new THREE.Object3D(); o.position.set(x, y, z); if (parent) parent.add(o); return o; };
-const freeTree = o => { o.traverse(c => { if (c.geometry && !c.geometry.userData.keep) c.geometry.dispose(); if (c.material && c.material !== MAT && c.material.userData.own) c.material.dispose(); }); if (o.parent) o.parent.remove(o); };
+const freeTree = o => { o.traverse(c => { if (c.skeleton) c.skeleton.dispose(); if (c.geometry && !c.geometry.userData.keep) c.geometry.dispose(); if (c.material && c.material !== MAT && c.material.userData.own) c.material.dispose(); }); if (o.parent) o.parent.remove(o); };
 
 // ---------- glyph atlas ----------
 const CHARS = ' .,:;\'`-_=+*|/\\^!Il1#$%&@08BHOQqpox()~<>vwMcCsSX{}';
