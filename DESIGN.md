@@ -186,6 +186,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `folk.js [seed]` | Lumberjacks and hunters (`js/folk.js`): met by walking, peaceful until hurt, roused together, 12 to 20 timber on each lumberjack |
 | `bare.js [seed]` | What people say when you wear nothing (`js/bare.js`), and that they stop once you dress |
 | `firstminute.js [first seed] [worlds]` | With real keys: E opens the letter in every world, hints wait their turn, two tabs and reloads never lose a save |
+| `balance.js` | Trade pays for days lived, not slept; spells at nothing teach little; the veil ends with a blow; elites enrage; enchanting is not a money press |
 | `localmap.js [seed]` | The close map (`js/localmap.js`): buildings are named once seen and not before, hovering, marking, saves, and maps of rooms |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
