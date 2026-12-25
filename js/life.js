@@ -60,7 +60,7 @@ const Life = {
     if (p.bench !== undefined) { this.hold(e, 'eat'); e.x = p.x; e.z = p.z; e.vx = e.vz = 0; s.speed = 0; s.sit = 1; s.act = 'eat'; if (e.cv) this.face(e, dt); else s.look = 0; turn(e, p.fy, dt, 6); this.hail(e, pd); pose(e, dt); return 1; }
     s.sit = 0; const busy = p.act === 'sweep' || p.work; this.hold(e, p.act === 'sweep' ? 'sweep' : 0); s.work = p.work && !e.cv ? 1 : 0; if (e.cv) { this.face(e, dt); } else { s.look = 0; if (p.act === 'sweep' || p.act === 'fold') s.act = p.act; if (!busy && pd < 3) turn(e, Math.atan2(P1.x - e.x, P1.z - e.z), dt, 2.5); else if (p.act === 'sweep') { e.yaw += Math.sin(time * .5 + n.seed) * dt * .5; } } this.hail(e, pd); moveEnt(e, dt); pose(e, dt); return 1;
   },
-  hail(e, pd) { if (pd < 2.6 && !(e.brT > time) && !UI.open && !e.cv && !(e.sl && e.sl.doze)) { e.brT = time + 30; if (Math.random() < .6) { UI.bark(e, [Talk.small(e.npc)]); if (!e.sit && !e.hand && Math.random() < .5) e.wv = time + 1.4; } } if (e.wv > time && !e.sit) e.s.act = 'wave'; },
+  hail(e, pd) { if (pd < 2.6 && !(e.brT > time) && !UI.open && !e.cv && !(e.sl && e.sl.doze)) { e.brT = time + 30; if (Math.random() < .6) { UI.bark(e, [Talk.small(e.npc, 1)]); if (!e.sit && !e.hand && Math.random() < .5) e.wv = time + 1.4; } } if (e.wv > time && !e.sit) e.s.act = 'wave'; },
   face(e, dt) { const c = e.cv, o = c.a === e ? c.b : c.a, a = Math.atan2(o.x - e.x, o.z - e.z); if (e.sit || e.s.sit) e.s.look = clamp(angleDiff(a, e.yaw), -1, 1) * .9; else { turn(e, a, dt, 4); e.s.look = 0; } if (c.who === e && time < c.say) { if (!e.hand) e.s.talk = 1; } else if (!e.hand && !e.s.sit && !e.sit) e.s.act = c.fold ? 'fold' : 0; },
   // ---------- two people who meet, talk ----------
   chats: [],
