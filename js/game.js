@@ -206,7 +206,7 @@ function enterDungeon(id) { const l = W.byId[id], th = LOCT[l.t].d; if (l.t === 
 function lockOf(d) { // null when the door is open to you, otherwise {lv, shut, why}
   if (!d.to.house) return null; const id = d.to.house, l = W.byId[+id.split('_')[0]], b = layoutOf(l).bld.find(q => q.id === id), h = G.hour % 24, open = G.hour - (G.taken['Lh' + id] || -99) < 24; if (!b) return null;
   if (l.key === 'tithe' && !G.facts.in_tithe && !G.q.d1) return { lv: 4, open, why: 'A voice behind the door: "What is one in ten?" You do not know.' }; if (b.role === 'sale') return G.houses[l.hold] ? null : { lv: 3, open, why: 'For sale. The steward at the keep has the key.' };
-  const shop = ['smith', 'store', 'alch', 'tailor'].includes(b.role); if (!shop && !['home', 'farm', 'shack'].includes(b.role) || h >= 7 && h < 21) return null; if (Quests.active().some(k => { const s = Quests.stage(k); return s && s.who && (findNpc(s.who) || {}).b === id; })) return null;
+  const shop = ['smith', 'store', 'alch', 'tailor'].includes(b.role); if (!shop && !['home', 'farm', 'shack', 'mill'].includes(b.role) || h >= 7 && h < 21) return null; if (Quests.active().some(k => { const s = Quests.stage(k); return s && s.who && (findNpc(s.who) || {}).b === id; })) return null;
   return { lv: shop ? 2 + strHash(id) % 2 : 1 + strHash(id) % 2, open, why: 'Locked for the night.' }; }
 const doorLabel = d => { const n = d.label || doorName(d), k = lockOf(d); return !d.to.house ? n : `Open ${n}` + (k && !k.open ? ` (Locked: ${['', 'Easy', 'Fair', 'Hard', 'Master'][k.lv]})` : ''); };
 function enterDoor(d) {
