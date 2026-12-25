@@ -173,6 +173,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `playtime.js` | About 14 h of quests (3.3 h main story), 23 h with every place explored |
 | `letter.js [seed]` | The first task cannot be lost by walking out or skipping, and everybody who gives a task will repeat it |
 | `chat.js [seed]` | Everybody in every town: lives, pairs that match, advice that is true, conversations that fit the screen |
+| `cloth.js` | Every outfit hangs down again after a roll or after being thrown over the belt |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
 
