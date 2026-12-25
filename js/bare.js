@@ -23,7 +23,7 @@ const Bare = {
   // the right thing for this person to say, right now
   line(n, talk) {
     const j = n.shop || n.job, J = this.JOB[{ inn: 'innkeep', temple: 'priest' }[j] || j] || this.JOB[n.job], run = !talk && Math.hypot(P1.vx || 0, P1.vz || 0) > 2.6 && n.job !== 'child', out = space.kind === 'world', w = out ? Weather.kind : '', r = Math.random();
-    if (out && r < .3) { if (/snow|bliz/.test(w) || Season.i === 3 || ['snow', 'glacier', 'tundra'].includes(holdAt(P1.x, P1.z).b)) return this.pick(this.COLD); if (/rain|storm/.test(w)) return this.pick(this.WET); if (isNight() && n.job !== 'child') return this.pick(this.NIGHT); }
+    if (out && r < .3 && n.job !== 'child') { if (/snow|bliz/.test(w) || Season.i === 3 || ['snow', 'glacier', 'tundra'].includes(holdAt(P1.x, P1.z).b)) return this.pick(this.COLD); if (/rain|storm/.test(w)) return this.pick(this.WET); if (isNight()) return this.pick(this.NIGHT); }
     if (run && r < .65) return this.pick(this.RUN); return J && r < .85 || n.job === 'child' ? this.pick(J) : this.pick(this.ANY);
   },
   seen(e) {
