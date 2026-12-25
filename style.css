@@ -162,3 +162,11 @@ body:has(#win.on) :is(#hud,#banner,#hint,#boss,#prompt,#nums,#touch){visibility:
 .note .dim{color:#5c4a2c;font-size:.92em}.note .heard{color:#7a2c18}.note h3+p,.note p{flex:none}.note .ac{margin-top:auto}
 .meters{display:grid;gap:9px;margin-bottom:10px}.meter{display:grid;grid-template-columns:1fr auto;gap:2px 12px}.meter b{font-weight:600;text-align:right}.meter i{grid-column:1/-1;height:7px;border-radius:4px;background:#0a0d1a;border:1px solid #2b3354;overflow:hidden}.meter u{display:block;height:100%;background:#58b080;transition:width .4s}.meter.warm u{background:#e0b050}.meter.hot u{background:#e05848}
 #meter{position:fixed;right:8px;bottom:6px;z-index:6;padding:2px 9px;font:600 13px "Alegreya Sans",sans-serif;color:#e9e2d0;background:#0a0d1ad0;border-radius:4px;pointer-events:none;font-variant-numeric:tabular-nums}
+/* a sign over whoever has something to say */
+.gv{position:absolute;left:0;top:0;font:700 30px/1 var(--head);color:#ffd75e;text-shadow:0 0 3px #000,0 2px 0 #000,0 0 12px #ffb03c80;pointer-events:none}
+#nogl{position:fixed;inset:0;z-index:40;background:#0b0d18;color:#efe3c8;font:500 20px/1.6 Georgia,serif;padding:18vh 12vw;text-align:center}#nogl b{font-size:30px;color:#ffd98a}
+/* large text reaches the edges of the screen too */
+.big .head nav{flex:1 1 0;min-width:0;flex-wrap:wrap;overflow:visible}.big .head nav .b{padding:3px 11px;min-height:36px}
+.big #clock span{font-size:14.5px}.big #clock b{font-size:25px}.big #sky{width:196px}.big .hs kbd{font-size:14px}.big .bark{font-size:20px;max-width:300px}
+.chart .perk{position:sticky;bottom:0;background:#0a0d1af2;z-index:2}
+.tb.mor{right:120px;top:8px;width:50px;height:50px}.moreg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.moreg .b{min-height:52px}

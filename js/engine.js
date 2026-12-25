@@ -33,27 +33,28 @@ const SETS = {
 const IDS = {}; Object.keys(SETS).forEach((k, i) => IDS[k] = i + 1);
 // What stands between you and the camera is cut away: indoors by the room's floor plan, outdoors by a round opening in roofs and crowns.
 const noGrid = new THREE.DataTexture(new Uint8Array(4), 1, 1); noGrid.needsUpdate = true;
-const CUT = { uGrid: { value: noGrid }, uGs: { value: new THREE.Vector2(1, 1) }, uCut: { value: 0 }, uHole: { value: 0 }, uAway: { value: new THREE.Vector2(0, -1) }, uHero: { value: V() }, uBk: { value: BACK }, uRt: { value: RIGHT }, uUp: { value: UP } };
+const CUT = { uGrid: { value: noGrid }, uGs: { value: new THREE.Vector2(1, 1) }, uCut: { value: 0 }, uHole: { value: 0 }, uAway: { value: new THREE.Vector2(0, -1) }, uHero: { value: V() }, uFoe: { value: new THREE.Vector4(0, 0, 0, 0) }, uBk: { value: BACK }, uRt: { value: RIGHT }, uUp: { value: UP } };
 // The alpha of a cell says what it is made of (upper five bits) and, on bodies, which way the surface runs there: letters are set along rings around the limb, the helm or the neck.
 const UPW = V(0, 1, 0), ALONG = V(0, 0, 1);
 const patchId = (m, attr) => { const lam = attr === 'lam'; m.onBeforeCompile = s => {
-  Object.assign(s.uniforms, { uTint: m.userData.tint }, lam ? CUT : { uAx: { value: m.userData.ax || UPW } });
+  Object.assign(s.uniforms, { uTint: m.userData.tint }, lam ? CUT : { uAx: { value: m.userData.ax || UPW }, uRim: m.userData.rim || { value: NO_TINT } });
   s.vertexShader = (lam ? '' : 'uniform vec3 uAx; varying vec3 vAx;\n#ifdef USE_SKINNING\nattribute vec3 aAx;\n#endif\n') + 'attribute vec2 aD; flat varying float vId; varying float vEm; varying vec3 vWp, vWn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vId = aD.x; vEm = aD.y/100.0; vWp = (modelMatrix*vec4(position,1.0)).xyz; vWn = mat3(modelMatrix)*normal;' + (lam ? '' : '\n#ifdef USE_SKINNING\n vAx = normalize(normalMatrix*(skinMatrix*vec4(aAx, 0.0)).xyz);\n#else\n vAx = normalize(normalMatrix*uAx);\n#endif\n'));
-  s.fragmentShader = (lam ? '' : 'varying vec3 vAx;\n') + 'uniform vec4 uTint; flat varying float vId; varying float vEm; varying vec3 vWp, vWn;\n' + (lam ? `uniform sampler2D uGrid; uniform vec2 uGs, uAway; uniform float uCut, uHole; uniform vec3 uHero, uBk, uRt, uUp;
+  s.fragmentShader = (lam ? '' : 'varying vec3 vAx; uniform vec4 uRim;\n') + 'uniform vec4 uTint; flat varying float vId; varying float vEm; varying vec3 vWp, vWn;\n' + (lam ? `uniform sampler2D uGrid; uniform vec2 uGs, uAway; uniform float uCut, uHole; uniform vec4 uFoe; uniform vec3 uHero, uBk, uRt, uUp;
   float fl(vec2 c){ return step(0.5, texture2D(uGrid, (floor(c) + 0.5)/uGs).r); }\n` : '') + s.fragmentShader
     .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (lam ? `
     if(uCut > 0.5 && vWp.y > 0.47){ vec2 c = floor((vWp.xz - vWn.xz*0.05)/1.25) + 0.5, sd = vec2(-uAway.y, uAway.x);
       if(fl(c) < 0.5){ if(fl(c + uAway) + fl(c + uAway*2.0) + fl(c + uAway + sd) + fl(c + uAway - sd) > 0.5) discard; }
       else if(vWp.y > 1.15 && fl(c - uAway) < 0.5) discard; }
     if(uHole > 0.02 && vWp.y > uHero.y + 0.35){ vec3 d = vWp - uHero; if(dot(d, uBk) > 0.75){ vec2 q = vec2(dot(d, uRt), dot(d, uUp) - 0.75); float r = length(q*vec2(1.0, 0.86)) + sin(vWp.x*7.0 + vWp.y*5.0)*0.1 + sin(vWp.z*9.0 - vWp.y*4.0)*0.1; if(r < uHole) discard; } }
+    if(uFoe.w > 0.02 && vWp.y > uFoe.y + 0.35){ vec3 d = vWp - uFoe.xyz; if(dot(d, uBk) > 0.75){ vec2 q = vec2(dot(d, uRt), dot(d, uUp) - 0.75); if(length(q) + sin(vWp.x*7.0 + vWp.y*5.0)*0.1 < uFoe.w) discard; } }
     ` : ''))
     .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb*vEm + uTint.rgb*uTint.a;')
-    .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float slope = 0.0;' + (lam ? '' : ' vec3 tg = cross(vAx, normal); if(dot(tg.xy, tg.xy) > 0.02) slope = floor(fract(atan(tg.y, tg.x)/3.14159265 + 0.0625)*8.0);') + ' gl_FragColor.a = (floor(vId+0.5)*8.0 + slope)/255.0;'); };
+    .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n float slope = 0.0;' + (lam ? '' : ' if(uRim.a > 0.004){ float rk = 1.0 - abs(dot(normalize(vViewPosition), normal)); gl_FragColor.rgb = mix(gl_FragColor.rgb, uRim.rgb, uRim.a*(0.12 + 0.88*smoothstep(0.3, 0.75, rk))); } vec3 tg = cross(vAx, normal); if(dot(tg.xy, tg.xy) > 0.02) slope = floor(fract(atan(tg.y, tg.x)/3.14159265 + 0.0625)*8.0);') + ' gl_FragColor.a = (floor(vId+0.5)*8.0 + slope)/255.0;'); };
   m.customProgramCacheKey = () => attr; return m; };
 const NO_TINT = new THREE.Vector4(0, 0, 0, 0);
 const MAT = patchId(Object.assign(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), { userData: { tint: { value: NO_TINT } } }), 'lam');
 // characters get their own copy of a shinier material so a hit can flash just one of them
-const charMat = () => patchId(Object.assign(new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 34, specular: 0x4a506a }), { userData: { tint: { value: new THREE.Vector4(0, 0, 0, 0) } } }), 'pho');
+const charMat = () => patchId(Object.assign(new THREE.MeshPhongMaterial({ vertexColors: true, side: THREE.DoubleSide, shininess: 34, specular: 0x4a506a }), { userData: { tint: { value: new THREE.Vector4(0, 0, 0, 0) }, rim: { value: new THREE.Vector4(0, 0, 0, 0) } } }), 'pho');
 
 // ---------- geometry builder: everything is merged into one small mesh per chunk or limb ----------
 const tplCache = {};
