@@ -176,6 +176,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `cloth.js` | Every outfit hangs down again after a roll or after being thrown over the belt |
 | `crypt.js [seed]` | The hatch back under the chapel: what was missed is there, what was taken is not, saves, and the way out |
 | `grass.js` | The picture is the same with the unseen grass left out; frames keep their pace on fast screens, in saver mode and behind menus |
+| `localmap.js [seed]` | The close map (`js/localmap.js`): buildings are named once seen and not before, hovering, marking, saves, and maps of rooms |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
 
