@@ -1,6 +1,8 @@
 'use strict';
 // Shared maths, seeded randomness and noise. Everything procedural in the game goes through here.
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+// the browser's own version leaves a little rubbish behind at every call, and it is called thousands of times a frame
+Math.hypot = (a, b = 0, c = 0, d = 0) => Math.sqrt(a * a + b * b + c * c + d * d);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, k) => a + (b - a) * k;
 const ss = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };

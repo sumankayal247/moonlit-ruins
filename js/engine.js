@@ -18,7 +18,7 @@ const world = new THREE.Scene(), over = new THREE.Scene();
 const allLayers = l => { l.layers.enableAll(); world.add(l); return l; };
 const hemi = allLayers(new THREE.HemisphereLight(0x8e9ac4, 0x1a1c26, 0.85));
 const moon = allLayers(new THREE.DirectionalLight(0xaab8e6, 1.2));
-moon.castShadow = true; moon.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 : 2048); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.04;
+moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); moon.shadow.bias = -0.0008; moon.shadow.normalBias = 0.04;
 Object.assign(moon.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 }); world.add(moon.target);
 const heroKey = new THREE.DirectionalLight(0xdfe4ff, 0.5); heroKey.layers.set(1); world.add(heroKey); world.add(heroKey.target);
 const lampPool = Array.from({ length: NL }, () => allLayers(new THREE.PointLight(0xffa04a, 0, 8, 1.6)));
@@ -71,8 +71,19 @@ const T_CROWN = v => tpl('crown' + v, () => {
   g.computeVertexNormals(); return g; });
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _s = V(), _t = V();
 const rgbOf = c => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
+// Lists that numbers are gathered in while a mesh is made. They are used again for the next one: thrown away each time, they were most of what the game left for the browser to clear up.
+class Bag {
+  constructor(T) { this.T = T; this.a = new T(3072); this.length = 0; }
+  room(n) { let m = this.a.length; if (n <= m) return; while (m < n) m *= 2; const b = new this.T(m); b.set(this.a.subarray(0, this.length)); this.a = b; }
+  push(...v) { const n = this.length; this.room(n + v.length); for (let k = 0; k < v.length; k++) this.a[n + k] = v[k]; this.length = n + v.length; }
+  put(x, y, z) { const n = this.length; if (n + 3 > this.a.length) this.room(n + 3); const a = this.a; a[n] = x; a[n + 1] = y; a[n + 2] = z; this.length = n + 3; }
+  static get(T) { const b = (Bag.free.get(T) || []).pop() || new Bag(T); b.length = 0; return b; }
+  // hands out a copy cut to size and goes back on the pile
+  done(T = this.T) { const r = new T(this.a.subarray(0, this.length)); let L = Bag.free.get(this.T); if (!L) Bag.free.set(this.T, L = []); if (L.length < 6 && this.a.length <= 786432) L.push(this); return r; }
+}
+Bag.free = new Map();
 class Geo {
-  constructor() { this.p = []; this.n = []; this.c = []; this.d = []; this.i = []; this.base = null; }
+  constructor() { this.p = Bag.get(Float32Array); this.n = Bag.get(Int8Array); this.c = Bag.get(Uint8Array); this.d = Bag.get(Uint8Array); this.i = Bag.get(Uint32Array); this.base = null; }
   at(x, y, z, ry = 0, s = 1, rx = 0, rz = 0) { this.base = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), V(s, s, s)); return this; }
   off() { this.base = null; return this; }
   get count() { return this.p.length / 3; }
@@ -82,11 +93,11 @@ class Geo {
     const e = _m.elements, b = this.p.length / 3, id = IDS[set] || 1, [r, g, bl] = rgbOf(col), P = t.p, N = t.n;
     for (let k = 0; k < P.length; k += 3) {
       let px = P[k], py = P[k + 1], pz = P[k + 2]; if (taper) { const f = lerp(taper[1], taper[0], py + 0.5); px *= f; pz *= f; }
-      this.p.push(e[0] * px + e[4] * py + e[8] * pz + e[12], e[1] * px + e[5] * py + e[9] * pz + e[13], e[2] * px + e[6] * py + e[10] * pz + e[14]);
+      this.p.put(e[0] * px + e[4] * py + e[8] * pz + e[12], e[1] * px + e[5] * py + e[9] * pz + e[13], e[2] * px + e[6] * py + e[10] * pz + e[14]);
       const nx = N[k] / sx, ny = N[k + 1] / sy, nz = N[k + 2] / sz; let a = e[0] / sx * nx * 1 + e[4] / sy * ny + e[8] / sz * nz, bb = e[1] / sx * nx + e[5] / sy * ny + e[9] / sz * nz, c = e[2] / sx * nx + e[6] / sy * ny + e[10] / sz * nz;
-      const l = Math.hypot(a, bb, c) || 1; this.n.push(a / l * 127, bb / l * 127, c / l * 127); this.c.push(r, g, bl); this.d.push(id, (em || 0) * 100);
+      const l = Math.sqrt(a * a + bb * bb + c * c) || 1; this.n.put(a / l * 127, bb / l * 127, c / l * 127); this.c.put(r, g, bl); this.d.push(id, (em || 0) * 100);
     }
-    for (let k = 0; k < t.i.length; k++) this.i.push(b + t.i[k]);
+    for (let k = 0; k < t.i.length; k += 3) this.i.put(b + t.i[k], b + t.i[k + 1], b + t.i[k + 2]);
     return this;
   }
   box(w, h, d, set, col, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0, em = 0) { return this.raw(T_BOX(), set, col, x, y, z, w, h, d, ry, rx, rz, em); }
@@ -101,9 +112,9 @@ class Geo {
     for (const q of [a, b, c]) { this.p.push(...q); this.n.push(u.x * 127, u.y * 127, u.z * 127); this.c.push(r, g, bl); this.d.push(id, em * 100); } this.i.push(i, i + 1, i + 2); return this; }
   build() {
     const g = new THREE.BufferGeometry(), n = this.p.length / 3;
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(this.n), 3, true));
-    g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(this.c), 3, true)); g.setAttribute('aD', new THREE.BufferAttribute(new Uint8Array(this.d), 2));
-    g.setIndex(new THREE.BufferAttribute(n > 65535 ? new Uint32Array(this.i) : new Uint16Array(this.i), 1)); this.p = this.n = this.c = this.d = this.i = null; return g;
+    g.setAttribute('position', new THREE.BufferAttribute(this.p.done(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n.done(), 3, true));
+    g.setAttribute('color', new THREE.BufferAttribute(this.c.done(), 3, true)); g.setAttribute('aD', new THREE.BufferAttribute(this.d.done(), 2));
+    g.setIndex(new THREE.BufferAttribute(this.i.done(n > 65535 ? Uint32Array : Uint16Array), 1)); this.p = this.n = this.c = this.d = this.i = null; return g;
   }
   mesh(layer = 0, m = MAT) { const o = new THREE.Mesh(this.build(), m); o.castShadow = o.receiveShadow = true; o.layers.set(layer); return o; }
 }
@@ -254,15 +265,24 @@ composite.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMate
 const flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
 // ---------- ground texture: a 64x64 unit window that wraps around the world; every chunk paints its own square ----------
-const GT = 128, gtA = new Uint16Array(GT * GT * 4), gtB = new Uint8Array(GT * GT * 4);
+const GT = 128, gtA = new Uint16Array(GT * GT * 4), gtB = new Uint8Array(GT * GT * 4), gtF = new Float32Array(GT * GT * 2); // gtF: height and thickness once more, for the grass to look up
 const gtTexA = new THREE.DataTexture(gtA, GT, GT, THREE.RGBAFormat, THREE.HalfFloatType), gtTexB = new THREE.DataTexture(gtB, GT, GT);
 for (const t of [gtTexA, gtTexB]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; }
 const OU = { right: { value: RIGHT }, time: { value: 0 }, lamp: { value: lampV }, lampC: { value: lampC }, flash: { value: 0 }, atlas: { value: atlas }, mid: { value: new THREE.Vector2() }, hero: { value: V() }, amb: { value: V(1, 1, 1) }, gA: { value: gtTexA }, gB: { value: gtTexB }, wind: { value: 1 } };
 const inst = (geo, attrs, n) => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', geo.attributes.position); g.setIndex(geo.index);
   for (const [k, [arr, size]] of Object.entries(attrs)) g.setAttribute(k, new THREE.InstancedBufferAttribute(arr, size)); g.instanceCount = n; return g; };
+// Which blades to draw: those in squares the view can see, and there no more than grow. Looked at again when the view has moved a step.
+const Blades = { at: null, fit() { const a = this.at, f = Cam.focus, S = this.S, mx = OU.mid.value.x, mz = OU.mid.value.y; if (a && a.lim === this.lim && Math.abs(a.x - f.x) + Math.abs(a.z - f.z) + Math.abs(a.y - f.y) < 1 && Math.abs(a.yaw - Cam.axY) < .04 && Math.abs(a.pit - Cam.axP) < .04 && Cam.vw < a.vw + .4 && Cam.vh < a.vh + .4) return;
+  this.at = { x: f.x, y: f.y, z: f.z, yaw: Cam.axY, pit: Cam.axP, vw: Cam.vw, vh: Cam.vh, lim: this.lim }; const G = grass.geometry, p = G.attributes.iPos, q = G.attributes.iA, dp = p.array, dq = q.array, { P, A, lim } = this, X = Cam.vx(f), Y = Cam.vy(f), W = Cam.vw / 2 + 2.6, H = Cam.vh / 2 + 2.6, wrap = (v, m) => m + (((v - m) % S) + S) % S - S / 2, t = { x: 0, y: 0, z: 0 }; let n = 0;
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { t.x = wrap(i + .5, mx); t.z = wrap(j + .5, mz); if (Math.abs(Cam.vx(t) - X) > W) continue; const gx = Math.floor(t.x) * 2, gz = Math.floor(t.z) * 2; let d = 0, lo = 1e9, hi = -1e9; for (let v = -1; v < 3; v++) for (let u = -1; u < 3; u++) { const o = ((gx + u & 127) + (gz + v & 127) * 128) * 2; if (gtF[o + 1] > d) d = gtF[o + 1]; if (gtF[o] < lo) lo = gtF[o]; if (gtF[o] > hi) hi = gtF[o]; } if (!d) continue;
+    t.y = hi; if (Cam.vy(t) - Y < -H) continue; t.y = lo; if (Cam.vy(t) - Y > H) continue; d += .002; for (const k of this.own[i + j * S]) { if (k >= lim || A[k * 4 + 3] > d) continue; dp[n * 2] = P[k * 2]; dp[n * 2 + 1] = P[k * 2 + 1]; const b = k * 4, o = n * 4; dq[o] = A[b]; dq[o + 1] = A[b + 1]; dq[o + 2] = A[b + 2]; dq[o + 3] = A[b + 3]; n++; } }
+  G.instanceCount = n; if (n) { p.updateRange.count = n * 2; q.updateRange.count = n * 4; p.needsUpdate = q.needsUpdate = true; } } };
 const grass = (() => { // one patch of blades wraps around the camera and covers the whole world
   const PATCH = 26, n = TOUCH ? 26000 : 52000, P = new Float32Array(n * 2), A = new Float32Array(n * 4), r = makeRng(5);
   for (let i = 0; i < n; i++) { const x = r.f(0, PATCH), z = r.f(0, PATCH), clump = 0.65 + 0.55 * Math.max(0, Math.sin(x * 2.3) * Math.sin(z * 1.9)); P.set([x, z], i * 2); A.set([r.f(.13, .34) * clump, r.f(-1, 1), r.f(0, 6.28), r()], i * 4); }
+  // sorted into squares a step wide, so that only the squares in view need drawing
+  const T = PATCH * PATCH, own = Array.from({ length: T }, () => []); for (let i = 0; i < n; i++) own[Math.min(PATCH - 1, P[i * 2] | 0) + Math.min(PATCH - 1, P[i * 2 + 1] | 0) * PATCH].push(i);
+  Object.assign(Blades, { S: PATCH, n, lim: n, P: P.slice(), A: A.slice(), own: own.map(a => Uint32Array.from(a)) });
   const blade = new THREE.PlaneGeometry(1, 1, 1, 2); blade.translate(0, 0.5, 0);
   const m = new THREE.Mesh(inst(blade, { iPos: [P, 2], iA: [A, 4] }, n), new THREE.ShaderMaterial({ uniforms: OU, side: THREE.DoubleSide,
     vertexShader: `attribute vec2 iPos; attribute vec4 iA; uniform float time, flash, wind; uniform vec3 lamp[${NL}], lampC[${NL}], hero, amb, right; uniform vec2 mid; uniform sampler2D gA, gB; varying vec3 vC;
@@ -279,7 +299,7 @@ const grass = (() => { // one patch of blades wraps around the camera and covers
       for(int i=0;i<${NL};i++){ vec3 d = lamp[i] - p; vC += ic*lampC[i]*3.0/(1.0 + 0.55*dot(d,d)); }
       gl_Position = projectionMatrix*viewMatrix*vec4(p,1.0); }`,
     fragmentShader: `varying vec3 vC; void main(){ gl_FragColor = vec4(vC,1.0); }` }));
-  m.frustumCulled = false; over.add(m); return m;
+  for (const k of ['iPos', 'iA']) m.geometry.attributes[k].setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; over.add(m); return m;
 })();
 
 // ---------- loose symbols: weather, sparks, blood, magic ----------
@@ -329,7 +349,7 @@ const flatGrid = (cam, rt, cw, ch, l, b, w, h, ox = 0, oy = 0) => {
 };
 // drops the drawing resolution (and some grass) by itself on machines that cannot keep up, and climbs back when they can
 const Auto = { k: 1, top: 1, slow: 0, fast: 0, update(raw) { if (raw > .25) return; const f = this.f = lerp(this.f || raw, raw, .06); if (f > 1 / 40) { this.fast = 0; this.slow += raw; } else { this.slow = Math.max(0, this.slow - raw); this.fast = f < 1 / 54 ? this.fast + raw : 0; } if (this.slow > 1.5 && this.k > .3) { this.top = this.k; this.set(Math.max(.3, this.k * .75)); } else if (this.fast > 25 && this.k < 1) { this.set(Math.min(1, this.k * 1.15)); } },
-  set(k) { this.k = k; this.slow = this.fast = 0; this.f = 0; grass.geometry.instanceCount = Math.round((TOUCH ? 26000 : 52000) * lerp(.45, 1, clamp((k - .3) / .7))); resize(); } };
+  set(k) { this.k = k; this.slow = this.fast = 0; this.f = 0; Blades.lim = Math.round(Blades.n * lerp(.45, 1, clamp((k - .3) / .7))); resize(); } };
 function resize() {
   const dpr = Math.min(devicePixelRatio || 1, 2), cap = (TOUCH ? 1.0e6 : 1.8e6) * (typeof Settings !== 'undefined' ? Settings.res : 1) * Auto.k;
   let w = innerWidth * dpr, h = innerHeight * dpr; const k = Math.min(1, Math.sqrt(cap / (w * h))); w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k)); renderer.setSize(w, h, false); CU.res.value.set(w, h);
@@ -337,6 +357,7 @@ function resize() {
 addEventListener('resize', resize);
 // The view may turn and tilt around you. The grid of letters is pinned to an anchor in the world: while the view is still it never moves,
 // and when the view turns the anchor follows you, so the world wheels around your feet instead of around some far-off corner of the map.
+const _see = { x: 0, y: 0, z: 0 };
 const Cam = { focus: V(), zoom: 0, auto: 0, shake: 0, vw: 10, vh: 7, yaw: 0, yawT: 0, pitch: EL, pitchT: EL, an: V(), ox: 0, oy: 0, off: V(), offT: V(), close: 0, closeT: 0, tilt: 0, tiltT: 0,
   vx(p) { return (p.x - this.an.x) * RIGHT.x + (p.z - this.an.z) * RIGHT.z + this.ox; },
   vy(p) { return (p.x - this.an.x) * UP.x + (p.y - this.an.y) * UP.y + (p.z - this.an.z) * UP.z + this.oy; },
@@ -355,16 +376,21 @@ const Cam = { focus: V(), zoom: 0, auto: 0, shake: 0, vw: 10, vh: 7, yaw: 0, yaw
     const d = 80 + this.deep(f); for (const c of [envCam, heroCam, viewCam]) { this.at(0, 0, d, c.position); c.quaternion.setFromEuler(_e.set(-pit, this.axY, 0, 'YXZ')); c.updateMatrixWorld(); }
     Object.assign(viewCam, { left: cx - this.vw / 2, right: cx + this.vw / 2, bottom: cy - this.vh / 2, top: cy + this.vh / 2 }); viewCam.updateProjectionMatrix();
   },
+  // is this in the picture, give or take m?
+  sees(x, y, z, m) { const p = _see; p.x = x; p.y = y; p.z = z; return Math.abs(this.vx(p) - this.vx(this.focus)) < this.vw / 2 + m && Math.abs(this.vy(p) - this.vy(this.focus)) < this.vh / 2 + m; },
   toGround(cx, cy, y) { const r = renderer.domElement.getBoundingClientRect(), sx = lerp(viewCam.left, viewCam.right, (cx - r.left) / r.width), sy = lerp(viewCam.top, viewCam.bottom, (cy - r.top) / r.height), p = this.at(sx, sy, 0, V()), k = (y - p.y) / BACK.y; return { x: p.x + BACK.x * k, z: p.z + BACK.z * k }; },
   toScreen(x, y, z) { const p = { x, y, z }, sy = this.vy(p); return [(this.vx(p) - viewCam.left) / (viewCam.right - viewCam.left) * innerWidth, (viewCam.top - sy) / (viewCam.top - viewCam.bottom) * innerHeight]; } };
+let shadeN = 0;
 function renderFrame() {
+  if (grass.visible) Blades.fit();
   const vw = viewCam.right - viewCam.left, vh = viewCam.top - viewCam.bottom, l = viewCam.left, b = viewCam.bottom;
   const eg = flatGrid(envCam, envRT, CW, CH, l, b, vw, vh), hg = flatGrid(heroCam, heroRT, CW / HK, CH / HK, l, b, vw, vh, CU.hoff.value.x, CU.hoff.value.y);
   CU.eg.value.set(eg[0], eg[1], 0, 0); CU.hg.value.set(hg[0], hg[1], 0, 0); CU.view.value.set(l, b, vw, vh);
   lampV.forEach((p, i) => CU.lampS.value[i].set(Cam.vx(p), Cam.vy(p)));
   renderer.setClearColor(0x000000, 0);
-  renderer.setRenderTarget(envRT); renderer.clear(); renderer.shadowMap.autoUpdate = true; renderer.render(world, envCam);
-  renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(heroRT); renderer.clear(); renderer.render(world, heroCam);
+  renderer.setRenderTarget(envRT); renderer.clear(); // shadows are drawn anew every frame while things move fast, every other frame while they do not
+  const calm = playing && P1 && P1.combat <= 0 && !P1.riding && P1.s.speed < 1.8; renderer.shadowMap.autoUpdate = !(calm && ++shadeN & 1); renderer.render(world, envCam); world.matrixWorldAutoUpdate = false;
+  renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(heroRT); renderer.clear(); renderer.render(world, heroCam); world.matrixWorldAutoUpdate = true;
   renderer.setRenderTarget(null); renderer.clear(); renderer.render(composite, flatCam); renderer.render(over, viewCam);
 }
 // weather, splashes and mist stay around the player
@@ -376,5 +402,5 @@ function updateWeather(time, outdoors) {
   const hs = (i, q) => { const n = Math.sin((q % 997) * 12.9898 + i * 78.233) * 43758.5453; return n - Math.floor(n); };
   Weather.splash.m.geometry.instanceCount = Math.max(1, Math.round(420 * clamp(Weather.amt))); if (Weather.splash.m.visible) { Weather.splash.d.forEach((d, i) => { const c = time * 2.4 + d[3], n = Math.floor(c), q = c - n; if (q > .3) return setP(Weather.splash, i, 0, -990, 0); const x = f.x + (hs(i, n) - .5) * 18, z = f.z + (hs(i, n + 3.7) - .5) * 18; setP(Weather.splash, i, x, Math.max(0, groundAt(x, z)) + .1 + q * .14, z); }); flush(Weather.splash); }
   const wrap = (v, c) => (((v - c) % 16) + 24) % 16 - 8 + c, base = f.y - .9;
-  Weather.mist.d.forEach((d, i) => setP(Weather.mist, i, wrap(d[0] * 16 + Math.sin(time * .3 + i) * .4, f.x), base + .3 + d[1] * 1.6 + Math.sin(time * .5 + i * 2) * .1, wrap(d[2] * 16, f.z))); flush(Weather.mist);
+  if (Weather.mist.m.visible) { const a = Weather.mist.m.geometry.attributes.iPos.array, D = Weather.mist.d; for (let i = 0; i < D.length; i++) { const d = D[i]; a[i * 3] = wrap(d[0] * 16 + Math.sin(time * .3 + i) * .4, f.x); a[i * 3 + 1] = base + .3 + d[1] * 1.6 + Math.sin(time * .5 + i * 2) * .1; a[i * 3 + 2] = wrap(d[2] * 16, f.z); } flush(Weather.mist); }
 }
