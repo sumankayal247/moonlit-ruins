@@ -179,6 +179,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `home.js [seed]` | Your own house (`js/home.js`): bench boxes and crafting from them, the cellar, weapon wall, armour stands, chests, saddlebags, saves; no item may be lost or doubled |
 | `towers.js [seed]` | No door is only painted on: every one drawn in the world has one that opens. Watchtowers and mills: floors, ladders, the view that marks places on the map, and the way out |
 | `throne.js [seed]` | The ruler of every hold sits in the throne, also during and after a talk |
+| `meter.js` | The performance panel (`js/meter.js`): the game's own processor share, memory estimate and frames, and honest wording where a browser hides them |
 | `localmap.js [seed]` | The close map (`js/localmap.js`): buildings are named once seen and not before, hovering, marking, saves, and maps of rooms |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |

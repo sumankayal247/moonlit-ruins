@@ -130,7 +130,7 @@ const atlas = new THREE.CanvasTexture(atlasC); atlas.flipY = false; atlas.anisot
 const setData = new Uint8Array(8 * 32 * 4);
 Object.entries(SETS).forEach(([k, s]) => [...s].forEach((c, i) => setData[(IDS[k] * 8 + i) * 4] = Math.max(0, CHARS.indexOf(c))));
 const setTex = new THREE.DataTexture(setData, 8, 32); setTex.needsUpdate = true;
-const target = (w, h) => { const t = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); t.depthTexture = new THREE.DepthTexture(w, h); t.depthTexture.type = THREE.UnsignedIntType; return t; };
+const TARGETS = new Set(), target = (w, h) => { const t = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }); t.depthTexture = new THREE.DepthTexture(w, h); t.depthTexture.type = THREE.UnsignedIntType; TARGETS.add(t); t.addEventListener('dispose', () => TARGETS.delete(t)); return t; };
 const ESZ = [448, 224], HSZ = [1072, 512];
 const envRT = target(...ESZ), heroRT = target(...HSZ);
 const lampV = Array.from({ length: NL }, () => V(0, -999, 0)), lampC = Array.from({ length: NL }, () => V());
