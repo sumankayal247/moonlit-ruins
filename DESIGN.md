@@ -188,6 +188,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `firstminute.js [first seed] [worlds]` | With real keys: E opens the letter in every world, hints wait their turn, two tabs and reloads never lose a save |
 | `balance.js` | Trade pays for days lived, not slept; spells at nothing teach little; the veil ends with a blow; elites enrage; enchanting is not a money press |
 | `comfort.js [dir]` | Rim on foes, signs over quest givers, large text fits, held toasts, soft lightning, gamepad second layer, touch More, no-3D notice, offline copy |
+| `after.js [seed] [dir]` | Talk that does not repeat, grief and graves, late letters, wild finds, people on the road, prices by name, orders, the oath (`js/after.js`) |
 | `localmap.js [seed]` | The close map (`js/localmap.js`): buildings are named once seen and not before, hovering, marking, saves, and maps of rooms |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
