@@ -191,6 +191,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `after.js [seed] [dir]` | Talk that does not repeat, grief and graves, late letters, wild finds, people on the road, prices by name, orders, the oath (`js/after.js`) |
 | `belt.js` | The belt button puts on and takes off, and leaves other slots alone |
 | `sprint.js` | Shift runs after a block, from a crouch, in walk mode and held through a menu; says why when it cannot |
+| `shard.js` | A fallen moon shard is not theft; a chest in a house still is |
 | `localmap.js [seed]` | The close map (`js/localmap.js`): buildings are named once seen and not before, hovering, marking, saves, and maps of rooms |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
