@@ -43,7 +43,10 @@ function create() { const t = $('#title'), o = { race: 'norrher', name: '', hair
 
 let last = 0, fpsA = 60;
 // how long to leave between frames, in thousandths of a second: fast screens gain nothing here, and behind a menu nothing moves
-const pace = () => UI.open && UI.open !== 'dlg' && playing ? 45 : Settings.fps === 30 || !document.hasFocus() ? 28 : Settings.fps === 0 ? 0 : 9.6;
+// after a while of standing in peace, half as many frames do
+let busyT = 0; const resting = () => { if (!P1 || input.x || input.z || input.atk || input.block || input.run || P1.combat > 0 || P1.atk || P1.riding && Math.hypot(P1.vx || 0, P1.vz || 0) > .2 || camId !== null || space.kind === 'world' && Waves.cur) busyT = time; if (busyT > time) busyT = time; return time - busyT > 8; };
+for (const k of ['keydown', 'pointerdown', 'wheel']) addEventListener(k, () => { busyT = time; }, { passive: true });
+const pace = () => UI.open && UI.open !== 'dlg' && playing ? 45 : Settings.fps === 30 || !document.hasFocus() || resting() ? 28 : Settings.fps === 0 ? 0 : 13;
 function frame(t) { requestAnimationFrame(frame); const gap = pace(); if (t - last < gap) return; const raw = (t - last) / 1000; last = t; if (!(raw > 0)) return; const dt = Math.min(raw, .05); fpsA = lerp(fpsA, 1 / raw, .05); if (!playing || !P1 || document.hidden) return; if (!UI.busy && gap < 45) Auto.update(gap > 20 ? raw / 2 : raw); const t0 = performance.now(); tick(dt); Meter.add(performance.now() - t0, raw * 1000); }
 function tick(dt) { readKeys(); const paused = UI.open && UI.open !== 'dlg' && !P1.dead; if (!paused && !UI.busy) { if (UI.open) { input.x = input.z = input.atk = input.block = P1.draw = 0; P1.iT = Math.max(P1.iT || 0, time + .15); } stepGame(dt); View.update(dt); Cam.update(dt, P1.x, P1.y + AIM, P1.z); Cloth.sim(dt); UI.hud(dt); } if (P1.dead && !UI.open && !UI.busy && time - (P1.deadAt || 0) > 2.3 && !Folly.fell()) UI.death(); if (!UI.busy) renderFrame(); }
 UI.init(); resize(); $('#loading').className = ''; title(); requestAnimationFrame(frame);
