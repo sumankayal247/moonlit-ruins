@@ -87,7 +87,7 @@ BEASTS.frostwolf = Object.assign({}, BEASTS.wolf, { k: 1.16, c: 0xb4c4dc, c2: 0x
 
 function buildBeast(name, o = {}) {
   const b = Object.assign({}, BEASTS[name], o), root = node(null), mat = charMat(); mat.userData.own = true; if (b.set !== 'scale') { mat.shininess = 14; mat.specular.setHex(0x20242e); }
-  const key = 'q' + name + [b.c, b.c2, b.c3, b.eye, b.maneC, b.tack, b.collar].join(), H = new Hide(root); HIDE.dry = HIDE.geo.has(key) ? 1 : 0;
+  const key = 'q' + name + [b.c, b.c2, b.c3, b.eye, b.maneC, b.tack, b.collar, b.dark, b.patch, b.patch && b.spots].join(), H = new Hide(root); HIDE.dry = HIDE.geo.has(key) ? 1 : 0;
   // bones
   const mid = b.h; H.bone('B', 0, mid, 0); H.bone('P', 0, mid, b.hl.j[0][0] * .6, 'B'); H.bone('C', 0, mid, b.fl.j[0][0] * .4, 'B'); const [n1, n2, hd] = b.n; H.bone('N1', 0, n1[1], n1[0], 'C'); H.bone('N2', 0, n2[1], n2[0], 'N1'); H.bone('H', 0, hd[1], hd[0], 'N2'); const J = b.jaw ? b.jaw[0] : b.head[1]; H.bone('J', 0, J[1] + J[3], J[0], 'H');
   for (const s of [-1, 1]) if (b.ear) H.bone('E' + s, b.ear.p[0] * s, b.ear.p[1], b.ear.p[2], 'H'); b.tail.slice(0, -1).forEach((t, i) => H.bone('T' + i, 0, t[1], t[0], i ? 'T' + (i - 1) : 'P'));
@@ -99,7 +99,7 @@ function buildBeast(name, o = {}) {
 }
 function skinBeast(H, b, legs) {
   const set = b.set || 'fur', { c, c2, c3, dark } = b, fur = b.fur, nk = b.body.findIndex(r => r[5] === 'N1') / (b.body.length - 1), scale = set === 'scale';
-  const body = b.coat === 'wolf' ? (k, t) => mixC(mixC(c2, c, ss(-.65, .05, k)), dark, ss(.45, .95, k) * (.5 + .35 * Math.sin(t * 9)) * ss(1, .75, t)) : b.coat === 'deer' ? (k, t, a) => { if (t < .1) return 0xf4ece0; const m = mixC(c2, c, ss(-.6, -.2, k)); return k > .15 && k < .85 && t < .58 && hrnd(Math.round(t * 26) * 7 + Math.round(a * 4)) > .72 ? mixC(m, 0xf4e8d0, .75) : k > .9 ? dark : m; } : b.coat === 'sabre' ? (k, t, a) => { const m = mixC(c2, c, ss(-.6, -.1, k)); return k > -.3 && Math.sin(t * 58 + Math.sin(a * 2) * 1.6) > .62 ? mixC(m, dark, .7) : m; }
+  const body = b.coat === 'wolf' ? (k, t, a) => b.patch && Math.sin(t * 13 + b.spots) + Math.sin(a * 2 + t * 6 + b.spots * 2) > .75 ? b.patch : mixC(mixC(c2, c, ss(-.65, .05, k)), dark, ss(.45, .95, k) * (.5 + .35 * Math.sin(t * 9)) * ss(1, .75, t)) : b.coat === 'deer' ? (k, t, a) => { if (t < .1) return 0xf4ece0; const m = mixC(c2, c, ss(-.6, -.2, k)); return k > .15 && k < .85 && t < .58 && hrnd(Math.round(t * 26) * 7 + Math.round(a * 4)) > .72 ? mixC(m, 0xf4e8d0, .75) : k > .9 ? dark : m; } : b.coat === 'sabre' ? (k, t, a) => { const m = mixC(c2, c, ss(-.6, -.1, k)); return k > -.3 && Math.sin(t * 58 + Math.sin(a * 2) * 1.6) > .62 ? mixC(m, dark, .7) : m; }
     : scale ? (k, t, a) => k < -.55 ? shadeC(c2, .85 + .25 * (Math.round(t * 24) % 2)) : mixC(mixC(c2, c, ss(-.6, -.15, k)), dark, ss(.4, 1, k) * .6 + (hrnd(Math.round(t * 30) + Math.round(a * 5) * 9) > .8 ? .3 : 0)) : (k, t) => mixC(mixC(c2, c, ss(-.7, .1, k)), dark, ss(.75, 1, k) * .35);
   H.tube(b.body.map(r => [0, r[1], r[0], r[2], r[3], r[4], r[5]]), { set, paint: body, seg: 16, sub: 4, fur });
   // head: pale or dark muzzle, brow, cheeks
