@@ -196,6 +196,7 @@ All in `tools/`, run in a real headless browser (needs Playwright).
 | `staffs.js` | Staffs and wands made at the enchanting table |
 | `chests.js` | A full chest gets the E key beside horses, friends and giants; an emptied one says so |
 | `dogs.js [seed] [png]` | Win several dogs, tell them to stay, call them, let them go, reload, take them indoors |
+| `growth.js [seed]` | Companions and dogs level in shared fights; caves, mines, camps and towers refill in 1 to 2 days |
 | `localmap.js [seed]` | The close map (`js/localmap.js`): buildings are named once seen and not before, hovering, marking, saves, and maps of rooms |
 | `folly.js rules, floors, climb [level] [seed] [floor]` | Every oddity, boon and way down, with saves in between; 180 floors where every foe and thing can be walked to; a plain bot that climbs |
 | `frames.js` | Drawn by the processor alone, a rainy evening frame costs about 2.3 times the demo's (it was 1.9 before cloth and the new lettering) |
